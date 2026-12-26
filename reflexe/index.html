@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Réflexe">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" href="icone-180.png">
+<title>Réflexe</title>
+<style>
+:root { color-scheme: dark; --fond: #000; --texte: #fff; --doux: #8e8e93; --gris: #1c1c1e; --gris2: #2c2c2e; --trait: #38383a;
+  --vert: #30d158; --rouge: #ff453a; --orange: #ff9f0a; --pilule: #e5e5ea; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { background: var(--fond); }
+body { margin: 0; color: var(--texte); font: 16px/1.3 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  padding: calc(env(safe-area-inset-top) + 14px) max(24px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 110px) max(24px, env(safe-area-inset-left)); }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+input, select { font: inherit; color: var(--texte); }
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 8px; }
+.cache { display: none !important; }
+
+/* En-tête : deux onglets comme « Épargne  Espèces » */
+.tete { display: flex; align-items: center; gap: 18px; margin-bottom: 20px; }
+.onglet { font-size: 28px; font-weight: 800; letter-spacing: -.02em; color: #48484a; }
+.onglet[aria-selected="true"] { color: var(--texte); }
+.tete .rond { margin-left: auto; width: 44px; height: 44px; border-radius: 50%; background: var(--gris2); display: grid; place-items: center; font-weight: 700; color: #d1d1d6; text-decoration: none; }
+
+/* Chiffre principal */
+.etiquette { color: var(--doux); font-size: 16px; font-weight: 600; }
+.valeur { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-top: 6px; }
+.valeur b { font-size: 34px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.var { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.actu { align-items: flex-start; color: inherit; text-decoration: none; }
+.rangee.actu .milieu .nom { white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; font-size: 15px; line-height: 1.3; }
+.rangee.actu .milieu .sous { font-size: 13px; white-space: normal; }
+.badge { font-size: 13px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--gris2); white-space: nowrap; margin-top: 2px; }
+.feuille h4 { font-size: 17px; font-weight: 700; margin: 22px 0 2px; }
+.attention { color: var(--orange); }
+.hausse { color: var(--vert); } .baisse { color: var(--rouge); } .neutre { color: var(--doux); }
+.statut { display: flex; align-items: center; gap: 8px; color: var(--doux); font-size: 13px; margin-top: 10px; }
+.point { width: 8px; height: 8px; border-radius: 50%; background: var(--vert); flex: none; }
+.point.pause { background: var(--rouge); }
+
+/* Carte d'annonce (notifications) */
+.annonce { margin: 28px 0 6px; background: linear-gradient(135deg, #f2f2f4, #d9d6d2); color: #000; border-radius: 20px; padding: 16px 18px;
+  display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 16px; }
+.annonce span { flex: 1; }
+.annonce .x { color: #555; font-size: 26px; line-height: 1; padding: 4px; }
+
+/* Listes */
+h2 { font-size: 21px; font-weight: 800; margin: 30px 0 4px; display: flex; align-items: center; justify-content: space-between; }
+h2 button { font-size: 16px; font-weight: 600; color: var(--doux); }
+.rangee { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 8px 0; min-height: 54px; }
+.icone { width: 32px; height: 32px; border-radius: 50%; flex: none; display: grid; place-items: center; font-size: 16px; font-weight: 800; background: var(--gris2); }
+.icone.vente { background: rgba(255, 69, 58, .16); color: var(--rouge); }
+.icone.achat { background: rgba(48, 209, 88, .16); color: var(--vert); }
+.icone.ligne { background: var(--gris); color: #d1d1d6; font-size: 12px; }
+.milieu { flex: 1; min-width: 0; }
+.milieu .nom, .milieu .sous { display: block; }
+.milieu .nom { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.milieu .sous { color: var(--doux); font-size: 14px; font-weight: 500; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.droite { text-align: right; font-weight: 600; font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.droite small { display: block; color: var(--doux); font-size: 13px; font-weight: 600; margin-top: 3px; }
+.a-valider { color: #fff; background: var(--gris2); padding: 4px 10px; border-radius: 999px; font-size: 13px; }
+.vide { color: var(--doux); font-size: 15px; padding: 14px 0; }
+
+/* Barre du bas : deux pilules claires */
+.barre { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 12px; padding: 12px max(22px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 12px) max(22px, env(safe-area-inset-left));
+  background: linear-gradient(to top, #000 55%, rgba(0,0,0,0)); z-index: 3; }
+.pilule { flex: 1; background: var(--pilule); color: #000; border-radius: 999px; padding: 14px 20px; font-size: 15px; gap: 10px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; }
+.pilule.noire { background: var(--gris2); color: #fff; }
+.pilule:disabled { opacity: .45; }
+
+/* Feuilles (comme celles de l'appli Trade Republic) */
+.voile { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 8; opacity: 0; pointer-events: none; transition: opacity .3s ease; }
+.voile.ouvert { opacity: 1; pointer-events: auto; }
+.feuille { position: fixed; left: 0; right: 0; bottom: 0; max-height: 92vh; overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  background: var(--gris); border-radius: 26px 26px 0 0; z-index: 9; transform: translateY(105%); visibility: hidden; will-change: transform;
+  transition: transform .34s cubic-bezier(.2,.85,.25,1), visibility 0s linear .34s;
+  padding: 10px max(22px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 22px) max(22px, env(safe-area-inset-left)); }
+.feuille.ouvert { transform: translateY(0); visibility: visible; transition: transform .34s cubic-bezier(.2,.85,.25,1), visibility 0s; }
+.feuille.tire { transition: none; }
+.feuille.haute { height: 88vh; }
+.feuille .milieu .nom, .feuille .milieu .sous { contain: content; }
+.poignee { width: 40px; height: 5px; border-radius: 3px; background: #48484a; margin: -10px auto 8px; padding: 10px 0; background-clip: content-box; box-sizing: content-box; touch-action: none; }
+html.fige, html.fige body { overflow: hidden; }
+.groupe-actu { border-bottom: 1px solid var(--trait); padding-bottom: 6px; }
+.groupe-actu:last-child { border-bottom: 0; }
+.plus { color: var(--doux); font-size: 13px; font-weight: 600; padding: 2px 0 8px; display: block; }
+.apres { display: block; font-size: 13px; font-weight: 600; margin-top: 2px; }
+.reste { padding-left: 12px; border-left: 2px solid var(--gris2); margin-bottom: 6px; }
+.fiab { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 8px; }
+.fiab div { background: var(--gris); border-radius: 16px; padding: 12px; }
+.fiab b { display: block; font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.fiab span { color: var(--doux); font-size: 12px; font-weight: 600; }
+.actu .lien-actu { flex: 1; min-width: 0; color: inherit; text-decoration: none; }
+.point-lu { flex: none; width: 26px; height: 26px; margin: -2px -8px 0 -6px; display: grid; place-items: center; }
+.point-lu::after { content: ""; width: 9px; height: 9px; border-radius: 50%; background: transparent; transition: background .2s; }
+.nonlu .point-lu::after { background: #0a84ff; }
+.rangee.actu.nonlu .milieu .nom { font-weight: 700; }
+.rangee.actu.lu .milieu .nom { color: #aeaeb2; font-weight: 500; }
+.non-lues { color: #0a84ff; font-weight: 600; }
+.tout-lu { color: #0a84ff; font-size: 14px; font-weight: 600; padding: 6px 0; }
+.resume { background: var(--gris2); border-radius: 16px; padding: 14px 16px; margin: 16px 0 6px; }
+.resume p { margin: 0; font-size: 16px; line-height: 1.4; font-weight: 500; }
+.resume small { display: block; color: var(--doux); font-size: 12px; font-weight: 600; margin-top: 6px; }
+.bilan { background: var(--gris); border-radius: 16px; padding: 14px 16px; margin-top: 8px; }
+.bilan p { margin: 0 0 8px; font-size: 15px; line-height: 1.4; white-space: pre-wrap; }
+.bilan small { color: var(--doux); font-size: 12px; font-weight: 600; }
+.signal { display: block; font-size: 12px; font-weight: 600; margin-top: 3px; }
+.feuille h3 { font-size: 23px; font-weight: 800; margin: 4px 0 6px; letter-spacing: -.01em; }
+.feuille .sous-titre { color: var(--doux); font-size: 15px; margin-bottom: 18px; }
+.texte { white-space: pre-wrap; font-size: 15px; line-height: 1.45; color: #e5e5ea; overflow-wrap: anywhere; }
+.texte b { color: #fff; }
+.actions { display: flex; gap: 12px; margin-top: 22px; }
+.actions .pilule { justify-content: center; }
+.lien { display: block; text-align: center; color: var(--doux); font-weight: 600; margin-top: 16px; text-decoration: none; }
+.champ { background: var(--gris2); border-radius: 16px; padding: 12px 16px; margin-bottom: 12px; }
+.champ label { display: block; color: var(--doux); font-size: 14px; font-weight: 600; }
+.champ input { width: 100%; background: none; border: 0; font-size: 19px; font-weight: 600; padding: 4px 0; outline: none; }
+.pin { letter-spacing: .6em; }
+.etape { font-size: 19px; font-weight: 700; text-align: center; margin: 26px 0 8px; }
+.etape-aide { color: var(--doux); text-align: center; }
+.erreur { color: var(--rouge); }
+.ok { color: var(--vert); }
+
+/* Réglages : listes groupées */
+.groupe { background: var(--gris); border-radius: 18px; padding: 0 18px; margin-top: 10px; }
+.groupe .rangee { min-height: 52px; padding: 10px 0; border-bottom: 1px solid var(--trait); }
+.groupe .rangee:last-child { border-bottom: 0; }
+.groupe .milieu .nom { font-size: 15px; font-weight: 600; white-space: normal; }
+.groupe .milieu .sous { font-size: 13px; font-weight: 500; white-space: normal; }
+.titre-groupe { color: var(--doux); font-size: 13px; font-weight: 600; margin: 24px 4px 0; }
+select, input[type=number] { background: var(--gris2); border: 0; border-radius: 10px; padding: 7px 10px; font-size: 15px; }
+input[type=number] { width: 92px; text-align: right; }
+.bascule { appearance: none; width: 51px; height: 31px; border-radius: 16px; background: #39393d; position: relative; flex: none; transition: background .2s; cursor: pointer; }
+.bascule::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.bascule:checked { background: var(--vert); }
+.bascule:checked::after { transform: translateX(20px); }
+details > summary { list-style: none; cursor: pointer; color: var(--doux); font-weight: 600; margin: 28px 4px 0; }
+
+#toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 100px); background: var(--pilule); color: #000;
+  padding: 12px 20px; border-radius: 999px; font-weight: 700; font-size: 16px; z-index: 10; max-width: 88vw; text-align: center; }
+#bandeau { background: rgba(255,69,58,.15); color: #ffb4ad; padding: 12px 16px; border-radius: 14px; margin-bottom: 16px; font-size: 15px; }
+@media (prefers-reduced-motion: reduce) { .bascule, .bascule::after { transition: none; } }
+</style>
+</head>
+<body>
+<div id="bandeau" class="cache" role="alert"></div>
+
+<!-- Appairage -->
+<section id="v-appairage" class="cache">
+  <div class="tete"><span class="onglet" aria-selected="true">Réflexe</span></div>
+  <p class="etiquette" style="font-size:17px;line-height:1.4">Ouvre Réflexe avec ton lien personnel : l'appli s'ouvre directement. Sinon, colle une clé d'appairage.</p>
+  <form id="f-appairer" autocomplete="off" style="margin-top:22px">
+    <div class="champ"><label for="cle">Clé d'appairage</label>
+      <input id="cle" type="text" placeholder="projet.CODE" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+    <button class="pilule" type="submit" style="width:100%;justify-content:center;margin-top:8px">Appairer cet iPhone</button>
+  </form>
+</section>
+
+<!-- Application -->
+<section id="v-appli" class="cache">
+  <div class="tete" role="tablist">
+    <button class="onglet" role="tab" id="t-accueil" aria-selected="true">Réflexe</button>
+    <button class="onglet" role="tab" id="t-reglages" aria-selected="false">Réglages</button>
+    
+  </div>
+
+  <div id="p-accueil">
+    <div class="etiquette">Trade Republic</div>
+    <div class="valeur"><b id="total">—</b><span id="var-jour" class="var neutre"></span></div>
+    <div class="statut"><span id="point" class="point"></span><span id="statut">Chargement…</span></div>
+
+    <div id="annonce" class="annonce cache"><span>Active les notifications ›</span><button class="x" id="annonce-x" aria-label="Plus tard">×</button></div>
+
+    <h2>Propositions</h2>
+    <div id="propositions"><div class="vide">Aucune pour l'instant. Réflexe te prévient dès qu'une nouvelle compte.</div></div>
+
+    <h2>Mes lignes <span class="etiquette" style="font-size:14px">Aujourd'hui · actus</span></h2>
+    <div id="lignes"><div class="vide">Synchronise Trade Republic pour voir tes lignes ici.</div></div>
+
+    <h2>Fiabilité des signaux</h2>
+    <div id="fiabilite"></div>
+    <h2>Bilan du soir</h2>
+    <div id="bilan-soir"></div>
+    <h2>Activité</h2>
+    <div id="activite"><div class="vide">Rien pour l'instant.</div></div>
+  </div>
+
+  <div id="p-reglages" class="cache">
+    <div class="titre-groupe">Réflexe</div>
+    <div class="groupe">
+      <label class="rangee"><span class="milieu"><span class="nom">Surveillance active</span><span class="sous">En pause, rien n'est proposé et Valider est refusé.</span></span>
+        <input type="checkbox" class="bascule" id="r-actif"></label>
+      <label class="rangee"><span class="milieu"><span class="nom">Ce que fait Réflexe</span></span>
+        <select data-chemin="mode"><option value="un_clic">Propose, je valide</option><option value="alerte">M'alerte seulement</option></select></label>
+      <label class="rangee"><span class="milieu"><span class="nom">Notifications</span><span class="sous" id="notif-etat">—</span></span>
+        <button class="a-valider" id="b-notif" type="button">Activer</button></label>
+    </div>
+
+    <div class="titre-groupe">Ventes (mauvaise nouvelle sur une ligne)</div>
+    <div class="groupe">
+      <label class="rangee"><span class="milieu"><span class="nom">Me proposer de vendre</span></span><input type="checkbox" class="bascule" data-chemin="sorties.actif"></label>
+      <label class="rangee"><span class="milieu"><span class="nom">Part de la ligne</span></span><input type="number" min="1" max="100" step="5" data-chemin="sorties.part_pct" data-unite="%"></label>
+      <label class="rangee"><span class="milieu"><span class="nom">Stop sous mon prix de revient</span><span class="sous">Vide : aucun</span></span><input type="number" min="1" max="99" step="1" data-chemin="sorties.stop_pct" data-vide="1"></label>
+    </div>
+
+    <div class="titre-groupe">Achats (bonne nouvelle sur ma liste de suivi)</div>
+    <div class="groupe">
+      <label class="rangee"><span class="milieu"><span class="nom">Me proposer d'acheter</span></span><input type="checkbox" class="bascule" data-chemin="entrees.actif"></label>
+      <label class="rangee"><span class="milieu"><span class="nom">Montant d'un achat (€)</span></span><input type="number" min="20" step="50" data-chemin="entrees.montant_eur"></label>
+      <label class="rangee"><span class="milieu"><span class="nom">Budget par jour (€)</span></span><input type="number" min="0" step="50" data-chemin="entrees.budget_jour_eur"></label>
+    </div>
+    <div id="liste"></div>
+    <button class="pilule noire" id="b-suivre" type="button" style="width:100%;justify-content:center;margin-top:12px">Suivre une valeur</button>
+
+    <div class="titre-groupe">Courtier</div>
+    <div class="groupe">
+      <label class="rangee"><span class="milieu"><span class="nom">Ordres passés chez</span></span>
+        <select data-chemin="courtier"><option value="simulation">Simulation</option><option value="trading212">Trading 212</option></select></label>
+      <label class="rangee" id="r-env"><span class="milieu"><span class="nom">Compte Trading 212</span></span>
+        <select data-chemin="trading212.environnement"><option value="demo">Démo</option><option value="live">Réel</option></select></label>
+      <label class="rangee" id="r-reel"><span class="milieu"><span class="nom">Argent réel</span><span class="sous" id="reel-etat">—</span></span>
+        <input type="checkbox" class="bascule" id="r-reel-ok"></label>
+    </div>
+
+    <details><summary>Réglages avancés ›</summary>
+      <div class="groupe" id="avances"></div>
+    </details>
+
+    <div class="titre-groupe">Outils</div>
+    <div class="groupe">
+      <button class="rangee" id="b-essai" type="button"><span class="milieu"><span class="nom">Proposition d'essai</span><span class="sous">Pour voir les boutons, sans ordre réel</span></span><span class="droite">›</span></button>
+      <button class="rangee" id="b-code" type="button"><span class="milieu"><span class="nom">Appairer un autre appareil</span></span><span class="droite">›</span></button>
+    </div>
+    <p class="etiquette" style="font-size:14px;margin-top:22px" id="version"></p>
+  </div>
+
+  <div class="barre">
+    <button class="pilule" id="b-sync" type="button"><span>Synchroniser</span><span aria-hidden="true">⟳</span></button>
+    <button class="pilule" id="b-ajouter" type="button"><span>Suivre</span><span aria-hidden="true">＋</span></button>
+  </div>
+</section>
+
+<div id="voile" class="voile"></div>
+<div id="feuille" class="feuille" role="dialog" aria-modal="true"><div class="poignee"></div><div id="feuille-corps"></div></div>
+<div id="toast" class="cache" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+const eur = (x, d = 2) => x == null ? "—" : Number(x).toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d }) + " €";
+const pc = (x) => x == null ? "" : `${x >= 0 ? "▲" : "▼"} ${Math.abs(x).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} %`;
+const classe = (x) => x == null ? "neutre" : x >= 0 ? "hausse" : "baisse";
+const heure = (ts) => {
+  if (!ts) return "—";
+  const d = new Date(ts * 1000), n = new Date();
+  const hm = d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  return d.toDateString() === n.toDateString() ? hm : `${d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" })} ${hm}`;
+};
+const memoire = { lire: (k) => { try { return localStorage.getItem(k) || ""; } catch { return ""; } },
+  ecrire: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch { /* */ } } };
+// Lien personnel : …/reflexe/#k=<projet>.<jeton>. Le fragment ne quitte jamais le téléphone (jamais envoyé à GitHub).
+const LIEN = /^#k=([a-z0-9]{20})\.([0-9a-f]{64})$/.exec(location.hash);
+if (LIEN) { memoire.ecrire("reflexe_api", `https://${LIEN[1]}.supabase.co`); memoire.ecrire("reflexe_jeton", LIEN[2]); }
+const HASH_LIEN = LIEN ? LIEN[0] : "";
+let VALEUR = null, ZONE = null, RESUME = null, valeurT = null;
+let ETAT = null, MSG = [], SYNC = null, minuterie = null, toastT = null;
+
+function bandeau(t) { $("bandeau").textContent = t || ""; $("bandeau").classList.toggle("cache", !t); }
+function toast(t) { const b = $("toast"); b.textContent = t; b.classList.remove("cache"); clearTimeout(toastT); toastT = setTimeout(() => b.classList.add("cache"), 3000); }
+
+async function appel(fonction, corps) {
+  const r = await fetch(`${memoire.lire("reflexe_api")}/functions/v1/${fonction}`, { method: "POST",
+    headers: { "content-type": "application/json", "x-reflexe-appareil": memoire.lire("reflexe_jeton") }, body: JSON.stringify(corps) });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401) { memoire.ecrire("reflexe_jeton", ""); demarrer(); throw new Error("Cet iPhone n'est plus appairé."); }
+  if (!r.ok) throw new Error(j.erreur || `Erreur ${r.status}`);
+  return j;
+}
+
+// ── feuilles ──
+function ouvrir(construire) {
+  const c = $("feuille-corps"), f = $("feuille"), deja = ouverte();
+  c.replaceChildren(); f.classList.remove("haute"); construire(c);
+  f.style.transform = ""; f.classList.remove("tire");
+  if (!deja) f.scrollTop = 0;
+  document.documentElement.classList.add("fige");
+  $("voile").classList.add("ouvert"); f.classList.add("ouvert");
+}
+function ouverte() { return $("feuille").classList.contains("ouvert"); }
+function fermer() {
+  VALEUR = null; const f = $("feuille"); f.classList.remove("haute");
+  f.classList.remove("tire"); f.style.transform = ""; $("voile").style.opacity = "";
+  $("voile").classList.remove("ouvert"); f.classList.remove("ouvert"); document.documentElement.classList.remove("fige"); if (location.hash !== HASH_LIEN) history.replaceState(null, "", location.pathname + location.search + HASH_LIEN); }
+$("voile").onclick = fermer;
+// Glisser la feuille vers le bas pour la fermer (depuis la poignée, ou n'importe où quand elle est en haut)
+(() => {
+  const f = $("feuille"); let y0 = null, t0 = 0, dy = 0, tire = false;
+  f.addEventListener("touchstart", (e) => {
+    if (!ouverte() || e.touches.length !== 1) return;
+    const poignee = e.target.closest(".poignee");
+    if (!poignee && f.scrollTop > 0) return;
+    y0 = e.touches[0].clientY; t0 = Date.now(); dy = 0; tire = false;
+  }, { passive: true });
+  f.addEventListener("touchmove", (e) => {
+    if (y0 === null) return;
+    dy = e.touches[0].clientY - y0;
+    if (!tire && (dy <= 4 || f.scrollTop > 0)) { if (dy < 0) y0 = null; return; }
+    tire = true; e.preventDefault();
+    f.classList.add("tire"); f.style.transform = `translateY(${Math.max(0, dy)}px)`;
+    $("voile").style.opacity = String(Math.max(0, 1 - dy / (f.offsetHeight || 600)));
+  }, { passive: false });
+  const fin = () => {
+    if (y0 === null) return;
+    const vitesse = dy / Math.max(1, Date.now() - t0);
+    y0 = null;
+    if (!tire) return;
+    f.classList.remove("tire"); $("voile").style.opacity = "";
+    if (dy > Math.min(140, f.offsetHeight * 0.25) || vitesse > 0.6) fermer(); else f.style.transform = "";
+  };
+  f.addEventListener("touchend", fin); f.addEventListener("touchcancel", fin);
+})();
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") fermer(); });
+
+// ── appairage ──
+$("f-appairer").onsubmit = async (ev) => {
+  ev.preventDefault();
+  const m = /^(?:https:\/\/)?([a-z0-9]{20})(?:\.supabase\.co)?[.\s/:-]+([A-Za-z0-9]{4,16})$/.exec($("cle").value.trim());
+  if (!m) return bandeau("Clé attendue sous la forme projet.CODE : copie-la telle quelle.");
+  const api = `https://${m[1]}.supabase.co`;
+  try {
+    const r = await fetch(`${api}/functions/v1/reflexe-appli`, { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ action: "appairer", code: m[2] }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.erreur || `Erreur ${r.status}`);
+    memoire.ecrire("reflexe_api", api); memoire.ecrire("reflexe_jeton", j.jeton);
+    $("cle").value = ""; bandeau(""); demarrer();
+  } catch (x) { bandeau(x.message); }
+};
+
+// ── onglets ──
+function onglet(nom) {
+  $("t-accueil").setAttribute("aria-selected", nom === "accueil"); $("t-reglages").setAttribute("aria-selected", nom === "reglages");
+  $("p-accueil").classList.toggle("cache", nom !== "accueil"); $("p-reglages").classList.toggle("cache", nom !== "reglages");
+  window.scrollTo({ top: 0 });
+}
+$("t-accueil").onclick = () => onglet("accueil");
+$("t-reglages").onclick = () => onglet("reglages");
+
+// ── données ──
+async function charger() {
+  try {
+    const [e, m] = await Promise.all([appel("reflexe-appli", { action: "etat" }), appel("reflexe-appli", { action: "messages" })]);
+    ETAT = e; MSG = m.messages; bandeau(""); afficher(); viser();
+  } catch (x) { bandeau(x.message); }
+}
+
+function afficher() {
+  const e = ETAT, c = e.reglages;
+  // chiffre principal : lignes Trade Republic synchronisées
+  let tot = 0, veille = 0, achat = 0;
+  for (const p of e.positions) { const q = p.quantite || 0; tot += q * (p.prix || 0); veille += q * (p.veille || p.prix || 0); achat += q * (p.pru || p.prix || 0); }
+  $("total").textContent = e.positions.length ? eur(tot) : "—";
+  const v = e.positions.length && veille ? (tot / veille - 1) * 100 : null;
+  $("var-jour").textContent = pc(v); $("var-jour").className = `var ${classe(v)}`;
+  $("point").classList.toggle("pause", e.pause);
+  const s = e.synchro;
+  $("statut").textContent = (e.pause ? "En pause" : `Surveille ${e.flux.flux ? "l'actualité de tes valeurs" : "dès ta première synchro"}`) +
+    (s && s.statut === "terminee" ? ` · synchro ${heure(s.maj)}` : " · jamais synchronisé");
+  // propositions
+  const statuts = { proposee: ["À valider", "a-valider"], a_reconfirmer: ["À confirmer", "a-valider"], en_cours: ["En cours", "neutre"],
+    envoyee: ["Transmis", "neutre"], executee: ["Exécutée", "hausse"], partielle: ["Partielle", "hausse"], refusee: ["Refusée", "neutre"],
+    expiree: ["Expirée", "neutre"], alerte: ["À faire", "a-valider"], faite: ["Faite", "hausse"], ignoree: ["Ignorée", "neutre"],
+    echec: ["Échec", "baisse"], rejetee: ["Rejetée", "baisse"], inconnue: ["À vérifier", "baisse"] };
+  const props = e.propositions;
+  $("propositions").replaceChildren(...(props.length ? props.slice(0, 12).map((p) => {
+    const b = el("button", "rangee"); b.type = "button";
+    const i = el("span", `icone ${p.sens}`, p.sens === "vente" ? "↓" : "↑");
+    const m = el("span", "milieu"); m.append(el("span", "nom", `${p.sens === "vente" ? "Vendre" : "Acheter"} ${p.nom}`),
+      el("span", "sous", `${p.libelle || (p.type === "alerte" ? "Alerte" : "Proposition")} · ${heure(p.cree)}`));
+    const [lib, cl] = statuts[p.statut] || [p.statut, "neutre"];
+    const d = el("span", "droite"); const t = el("span", cl, lib); d.append(t);
+    if (p.montant_eur) d.append(el("small", "", eur(p.montant_eur, 0)));
+    b.append(i, m, d);
+    b.onclick = () => p.message_id ? ouvrirMessage(p.message_id) : null;
+    return b;
+  }) : [el("div", "vide", "Aucune pour l'instant. Réflexe te prévient dès qu'une nouvelle compte.")]));
+  // lignes
+  const lignes = [...e.positions].sort((a, b) => (b.quantite * (b.prix || 0)) - (a.quantite * (a.prix || 0)));
+  $("lignes").replaceChildren(...(lignes.length ? lignes.map((p) => {
+    const r = el("button", "rangee"); r.type = "button"; r.onclick = () => ouvrirValeur(p);
+    const i = el("span", "icone ligne", (p.nom || "?").replace(/[^A-Za-zÀ-ÿ0-9]/g, "").slice(0, 2).toUpperCase());
+    const m = el("span", "milieu"), nl = (e.non_lues || {})[p.isin] || 0, sous = el("span", "sous", eur((p.quantite || 0) * (p.prix || 0)));
+    if (nl) sous.append(" · ", el("span", "non-lues", `${nl} non lue${nl > 1 ? "s" : ""}`));
+    m.append(el("span", "nom", p.nom), sous);
+    const x = p.veille && p.prix ? (p.prix / p.veille - 1) * 100 : null;
+    const d = el("span", "droite"); d.append(el("span", classe(x), pc(x)));
+    const sg = (e.signaux || {})[p.isin];
+    if (sg) { const [lib, cl] = signal(sg); d.append(el("span", `signal ${cl}`, lib)); }
+    else if (x !== null && Math.abs(x) >= 3) d.append(el("span", "signal neutre", "Sans actu"));
+    r.append(i, m, d);
+    return r;
+  }) : [el("div", "vide", "Synchronise Trade Republic pour voir tes lignes ici.")]));
+  // fiabilité : part des signaux que le cours a suivis (mesurés en direct seulement)
+  const fb = e.fiabilite || {};
+  const total = ["1h", "1j", "1s"].reduce((t, h) => t + (fb[h]?.n || 0), 0);
+  if (!total) $("fiabilite").replaceChildren(el("div", "vide", "Mesure en cours : le premier résultat arrive 1 heure après le premier signal vu en direct."));
+  else {
+    const g = el("div", "fiab");
+    for (const [h, nom] of [["1h", "1 h"], ["1j", "1 jour"], ["1s", "1 sem."]]) {
+      const x = fb[h] || {}, tranches = (x.justes || 0) + (x.faux || 0);
+      const c = el("div"); const taux = tranches ? Math.round((x.justes / tranches) * 100) : null;
+      c.append(el("span", "", `Après ${nom}`), el("b", taux === null ? "neutre" : taux >= 55 ? "hausse" : taux < 45 ? "baisse" : "attention", taux === null ? "—" : `${taux} %`),
+        el("span", "", tranches ? `${x.justes} justes sur ${tranches}` : x.n ? `${x.n} sans mouvement net` : "pas encore"));
+      g.append(c);
+    }
+    $("fiabilite").replaceChildren(g, el("div", "statut", "Juste : le cours a bougé d'au moins 0,5 % dans le sens du signal."));
+  }
+  // bilan du soir : ce que Réflexe a bien vu, ses erreurs, ce qu'il change
+  const bj = e.bilan_jour;
+  if (!bj) $("bilan-soir").replaceChildren(el("div", "vide", "Premier bilan ce soir, après la clôture de Wall Street (22 h 35)."));
+  else {
+    const st = bj.stats || {}, c = el("div", "bilan");
+    c.append(el("p", "", bj.texte), el("small", "", `${new Date(bj.jour + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })} · ` +
+      `${st.justes || 0} juste${st.justes > 1 ? "s" : ""} · ${st.faux || 0} faux · ${st.manques || 0} manqué${st.manques > 1 ? "s" : ""}` +
+      `${bj.methode === "claude" ? " · Claude" : ""}`));
+    $("bilan-soir").replaceChildren(c);
+  }
+  // activité : messages qui ne sont pas des propositions
+  const ids = new Set(props.map((p) => p.message_id));
+  const autres = MSG.filter((m) => !ids.has(m.id)).slice(0, 6);
+  $("activite").replaceChildren(...(autres.length ? autres.map((m) => {
+    const b = el("button", "rangee"); b.type = "button";
+    const lignesT = texteBrut(m.texte).split("\n").filter(Boolean);
+    const mi = el("span", "milieu"); mi.append(el("span", "nom", (lignesT[0] || "Message").replace(/^[^\p{L}]+/u, "")), el("span", "sous", (lignesT[1] || "").replace(/^[^\p{L}]+/u, "")));
+    b.append(el("span", "icone ligne", "i"), mi, el("span", "droite", "")); b.lastChild.append(el("small", "", heure(m.cree)));
+    b.onclick = () => ouvrirMessage(m.id);
+    return b;
+  }) : [el("div", "vide", "Rien pour l'instant.")]));
+  reglages();
+  etatNotif();
+}
+
+// ── fiche d'une valeur : toutes ses actus, analysées à leur arrivée ──
+function impact(f) {
+  if (!f) return ["—", "neutre"];
+  if (f.concerne === false) return ["Autre sujet", "neutre"];
+  const niv = f.gravite >= 70 ? "Fort" : f.gravite >= 40 ? "Moyen" : "Faible";
+  if (!f.sens) return [`↕ ${niv}`, "attention"];
+  return [`${f.sens < 0 ? "▼" : "▲"} ${niv}`, f.sens < 0 ? "baisse" : "hausse"];
+}
+const compte = (f) => !!f && f.concerne !== false && f.gravite >= 40;
+// Signal d'une ligne : l'actu la plus marquante des 3 derniers jours (sens probable pour le cours)
+function signal(sg) {
+  const fort = sg.gravite >= 70 ? " forte" : "";
+  return sg.sens < 0 ? [`▼ Actu${fort}`, "baisse"] : sg.sens > 0 ? [`▲ Actu${fort}`, "hausse"] : [`↕ Actu${fort}`, "attention"];
+}
+// Articles d'un même fait : regroupés par événement (signaux), ou par titres très proches (autres actus)
+const motsDe = (t) => new Set(String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter((w) => w.length >= 4));
+function proches(a, b) {
+  if (Math.abs(a.quand - b.quand) > 48 * 3600) return false;
+  const x = motsDe(a.titre_fr || a.titre), y = motsDe(b.titre_fr || b.titre);
+  let c = 0; for (const w of x) if (y.has(w)) c++;
+  return c >= 3 && c / Math.min(x.size, y.size) >= 0.6;
+}
+const RANG_NIVEAU = { officielle: 0, fiable: 1, autre: 2 };
+function grouper(actus, parEvenement) {
+  const groupes = [];
+  for (const a of actus) {
+    const g = groupes.find((g) => parEvenement ? (a.evenement_id && g[0].evenement_id === a.evenement_id) : proches(g[0], a));
+    if (g) g.push(a); else groupes.push([a]);
+  }
+  // en tête de groupe : la source la plus sûre, puis la première à l'avoir publié
+  return groupes.map((g) => [...g].sort((x, y) => (RANG_NIVEAU[x.niveau] ?? 2) - (RANG_NIVEAU[y.niveau] ?? 2) || x.quand - y.quand));
+}
+function apres(ev) {
+  if (!ev || !ev.mesure) return null;
+  const morceaux = [["v1h", "1 h"], ["v1j", "1 j"], ["v1s", "1 sem"]].filter(([k]) => ev[k] !== null && ev[k] !== undefined);
+  if (!morceaux.length) return el("span", "apres neutre", "Cours mesuré 1 h, 1 jour et 1 semaine après");
+  const s = el("span", "apres neutre", "Cours après : ");
+  morceaux.forEach(([k, nom], i) => { if (i) s.append(" · "); s.append(`${nom} `, el("span", classe(ev[k]), pc(ev[k]))); });
+  return s;
+}
+function blocGroupe(g, evs, fait = true) {
+  const b = el("div", "groupe-actu"), tete = rangeeActu(g[0], g);
+  const ev = evs && g[0].evenement_id ? evs[g[0].evenement_id] : null, ap = apres(ev);
+  if (ap) tete.querySelector(".milieu").append(ap);
+  b.append(tete);
+  if (g.length > 1) {
+    const plus = el("button", "plus", fait ? `+ ${g.length - 1} autre${g.length > 2 ? "s" : ""} article${g.length > 2 ? "s" : ""} sur le même fait ›` : `+ ${g.length - 1} article${g.length > 2 ? "s" : ""} similaire${g.length > 2 ? "s" : ""} ›`); plus.type = "button";
+    const reste = el("div", "reste cache"); reste.append(...g.slice(1).map((a) => rangeeActu(a)));
+    plus.onclick = () => { reste.classList.toggle("cache"); plus.textContent = reste.classList.contains("cache") ? plus.textContent.replace("‹", "›") : plus.textContent.replace("›", "‹"); };
+    b.append(plus, reste);
+  }
+  return b;
+}
+function rangeeActu(a, groupe = [a]) {
+  const r = el("div", `rangee actu ${a.vu ? "lu" : "nonlu"}`); r.dataset.cle = a.cle;
+  const point = el("button", "point-lu"); point.type = "button";
+  point.setAttribute("aria-label", a.vu ? "Marquer comme non lue" : "Marquer comme lue");
+  point.onclick = () => marquer(a.vu ? [a] : groupe, !a.vu);
+  const lien = el(a.lien ? "a" : "div", "lien-actu");
+  if (a.lien) { lien.href = a.lien; lien.target = "_blank"; lien.rel = "noopener"; }
+  lien.addEventListener("click", () => { if (!a.vu) marquer(groupe, true); });     // lire l'article = vue (tout le fait)
+  const f = a.fiche, [lib, cl] = impact(f);
+  const m = el("span", "milieu");
+  m.append(el("span", "nom", a.titre_fr || a.titre), el("span", "sous", [a.niveau === "officielle" ? "Communiqué officiel" : null, f && f.concerne !== false ? f.libelle : null, a.source, heure(a.quand)].filter(Boolean).join(" · ")));
+  if (compte(f) && f.raison && a.methode === "claude") m.append(el("span", "sous", f.raison));
+  lien.append(m); r.append(point, lien, el("span", `badge ${cl}`, lib));
+  return r;
+}
+// Vue / non vue : affichée tout de suite, enregistrée ensuite (synchronisée entre appareils)
+async function marquer(actus, vu) {
+  const v = VALEUR, quand = vu ? Date.now() / 1000 : null;
+  for (const a of actus) {
+    a.vu = quand;
+    document.querySelectorAll(`.rangee.actu[data-cle="${a.cle}"]`).forEach((r) => {
+      r.classList.toggle("lu", vu); r.classList.toggle("nonlu", !vu);
+      r.querySelector(".point-lu").setAttribute("aria-label", vu ? "Marquer comme non lue" : "Marquer comme lue");
+    });
+  }
+  majNonLues(v);
+  try { await appel("reflexe-appli", { action: "lu", cles: actus.map((a) => a.cle), vu }); }
+  catch (x) { toast(x.message); }
+}
+function majNonLues(v) {
+  if (!v || !ETAT) return;
+  const r = CACHE_VALEUR.get(v.isin);
+  if (!r) return;
+  const semaine = Date.now() / 1000 - 7 * 86400;
+  ETAT.non_lues = { ...(ETAT.non_lues || {}), [v.isin]: r.actus.filter((a) => !a.vu && a.quand > semaine).length };
+  const b = $("tout-lu"); if (b) b.classList.toggle("cache", !r.actus.some((a) => !a.vu));
+  afficher();
+}
+const CACHE_VALEUR = new Map();
+let PRET_A = 0;
+const pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
+async function ouvrirValeur(v) {
+  // La feuille monte d'abord, à hauteur fixe ; la liste est posée une fois l'animation finie (aucune saccade),
+  // tout de suite depuis le cache si la valeur a déjà été ouverte.
+  const deja = ouverte();
+  ouvrir((c) => {
+    c.append(el("h3", "", v.nom));
+    const x = v.veille && v.prix ? (v.prix / v.veille - 1) * 100 : null;
+    const st = el("div", "sous-titre", v.quantite ? `${eur((v.quantite || 0) * (v.prix || 0))} · ` : "");
+    st.append(el("span", classe(x), v.quantite ? pc(x) : v.isin)); c.append(st);
+    RESUME = el("div", "resume"); RESUME.append(el("p", "", "Résumé en préparation…"));
+    ZONE = el("div"); ZONE.append(el("div", "vide", "Recherche des actus…")); c.append(RESUME, ZONE);
+  });
+  $("feuille").classList.add("haute");
+  VALEUR = v; ZONE.dataset.sig = ""; clearInterval(valeurT);
+  PRET_A = deja ? 0 : performance.now() + 360;              // fin de l'animation d'ouverture
+  if (CACHE_VALEUR.has(v.isin)) setTimeout(() => { if (VALEUR === v) rendreValeur(v, CACHE_VALEUR.get(v.isin)); }, Math.max(0, PRET_A - performance.now()));
+  await chargerValeur();
+  valeurT = setInterval(() => { if (!VALEUR) return clearInterval(valeurT); if (!document.hidden) chargerValeur(); }, 20000);
+}
+async function chargerValeur() {
+  const v = VALEUR; if (!v) return;
+  let r;
+  try { r = await appel("reflexe-appli", { action: "valeur", isin: v.isin }); }
+  catch (x) { if (VALEUR === v && !CACHE_VALEUR.has(v.isin)) ZONE.replaceChildren(el("div", "vide", x.message)); return; }
+  CACHE_VALEUR.set(v.isin, r);
+  if (r.resume) afficherResume(v, r.resume);
+  demanderResume(v);
+  const reste = PRET_A - performance.now();
+  if (reste > 0) await pause(reste);
+  if (VALEUR === v) requestAnimationFrame(() => { if (VALEUR === v) rendreValeur(v, r); });
+}
+// Phrase de résumé en tête de la fiche : celle en cache tout de suite, puis la version à jour
+function afficherResume(v, x) {
+  if (VALEUR !== v || !RESUME || !x || !x.texte) return;
+  const p = el("p", "", x.texte), s = el("small", "", `Résumé · ${x.methode === "claude" ? "Claude" : "automatique"} · ${heure(x.cree)}`);
+  RESUME.replaceChildren(p, s);
+}
+let resumeEnCours = false;
+async function demanderResume(v) {
+  if (resumeEnCours) return;
+  resumeEnCours = true;
+  try { afficherResume(v, await appel("reflexe-appli", { action: "resume", isin: v.isin })); }
+  catch { if (VALEUR === v && RESUME && RESUME.textContent.startsWith("Résumé en préparation")) RESUME.replaceChildren(el("p", "", "Résumé indisponible pour l'instant.")); }
+  finally { resumeEnCours = false; }
+}
+function rendreValeur(v, r) {
+  // Rien n'est redessiné si les actus n'ont pas changé : la liste ne saute pas pendant la lecture
+  const sig = r.actus.map((a) => `${a.cle}${a.titre_fr || ""}${a.fiche ? a.fiche.gravite : ""}${a.evenement_id || ""}${a.vu ? "v" : ""}`).join("|") + `|${r.flux?.dernier_ok}|${JSON.stringify(r.evenements || {})}`;
+  if (ZONE.dataset.sig === sig) return;
+  ZONE.dataset.sig = sig;
+  const fl = r.flux || {};
+  const etat = !fl.flux ? "Sources en préparation (prochain passage)" : fl.dernier_ok ? `Sources lues à ${heure(fl.dernier_ok)}` : "Première lecture des sources en cours";
+  // ▼/▲ : sens probable pour le cours ; Fort, Moyen, Faible : gravité lue dans l'actu (rien n'est un conseil)
+  const fortes = r.actus.filter((a) => compte(a.fiche) && r.maintenant - a.quand < 7 * 86400);
+  const nbFaits = new Set(fortes.map((a) => a.evenement_id || a.cle)).size;
+  const frag = document.createDocumentFragment();
+  frag.append(
+    el("div", "statut", `${r.actus.length} actu${r.actus.length > 1 ? "s" : ""} · analyse ${r.ia ? "Claude" : "lexicale"} · ${etat}`),
+    (() => {
+      const b = el("button", `tout-lu${r.actus.some((a) => !a.vu) ? "" : " cache"}`, "Tout marquer comme lu"); b.type = "button"; b.id = "tout-lu";
+      b.onclick = () => marquer(r.actus.filter((a) => !a.vu), true);
+      return b;
+    })(),
+    el("h4", "", `Peuvent faire bouger le cours${nbFaits ? ` · ${nbFaits} fait${nbFaits > 1 ? "s" : ""}` : ""}`),
+    ...(fortes.length ? grouper(fortes, true).map((g) => blocGroupe(g, r.evenements)) : [el("div", "vide", "Rien de marquant ces 7 derniers jours.")]),
+    el("h4", "", fortes.length ? "Autres actus" : "Toutes les actus"),
+    ...(r.actus.length ? grouper(r.actus.filter((a) => !fortes.includes(a)), false).map((g) => blocGroupe(g, null, false))
+      : [el("div", "vide", "Aucune actu trouvée pour l'instant. La liste se remplit à chaque lecture des sources (toutes les 5 minutes).")]),
+  );
+  ZONE.replaceChildren(frag);
+}
+
+// ── messages ──
+function texteBrut(h) { return new DOMParser().parseFromString(`<div>${h}</div>`, "text/html").body.textContent || ""; }
+function rendre(html) {
+  const d = new DOMParser().parseFromString(`<div>${html}</div>`, "text/html").body.firstChild, out = document.createDocumentFragment();
+  const copie = (n, cible) => n.childNodes.forEach((c) => {
+    if (c.nodeType === 3) cible.append(c.textContent);
+    else if (c.nodeType === 1 && ["B", "I"].includes(c.tagName)) { const x = document.createElement(c.tagName.toLowerCase()); copie(c, x); cible.append(x); }
+    else if (c.nodeType === 1) copie(c, cible);
+  });
+  copie(d, out); return out;
+}
+function ouvrirMessage(id) {
+  const m = MSG.find((x) => x.id === id);
+  if (!m) return;
+  ouvrir((c) => {
+    const lignes = m.texte.split("\n");
+    const titre = el("h3"); titre.append(rendre(lignes[0].replace(/^[^\p{L}<]+/u, "")));
+    c.append(titre, el("div", "sous-titre", heure(m.cree)));
+    const t = el("div", "texte"); t.append(rendre(lignes.slice(1).join("\n").trim())); c.append(t);
+    const bs = (m.boutons || []).flat();
+    const actions = el("div", "actions");
+    let lien = null;
+    for (const [texte, v] of bs) {
+      if (v && typeof v === "object" && v.url) { lien = el("a", "lien", "Lire la source ›"); lien.href = v.url; lien.target = "_blank"; lien.rel = "noopener"; continue; }
+      const negatif = /Refuser|Annuler|Ignorer/.test(texte);
+      const b = el("button", `pilule${negatif ? " noire" : ""}`, texte.replace(/^[^\p{L}]+/u, "")); b.type = "button";
+      b.onclick = async () => {
+        actions.querySelectorAll("button").forEach((x) => (x.disabled = true));
+        try { const r = await appel("reflexe-appli", { action: "bouton", data: v }); toast((r.reponses || []).map((x) => x.texte).join(" ") || "Fait."); }
+        catch (x) { toast(x.message); }
+        await charger(); ouvrirMessage(id);
+      };
+      actions.append(b);
+    }
+    if (actions.childNodes.length) c.append(actions);
+    if (lien) c.append(lien);
+  });
+}
+function viser() {
+  const m = /^#m(\d+)$/.exec(location.hash);
+  if (m && ETAT) ouvrirMessage(Number(m[1]));
+}
+window.addEventListener("hashchange", viser);
+navigator.serviceWorker?.addEventListener("message", (e) => { if (e.data?.type === "reflexe-ouvrir") { location.hash = new URL(e.data.url).hash; charger(); } });
+
+// ── notifications ──
+const b64 = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(s.length / 4) * 4, "=")), (c) => c.charCodeAt(0));
+async function etatNotif() {
+  const possible = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  let actif = false;
+  if (possible) { try { const reg = await navigator.serviceWorker.getRegistration("./"); actif = !!(reg && await reg.pushManager.getSubscription()) && Notification.permission === "granted"; } catch { /* */ } }
+  $("notif-etat").textContent = actif ? "Activées sur cet iPhone" : possible ? "Désactivées" : "Partager › Sur l'écran d'accueil, puis ouvre Réflexe depuis son icône";
+  $("b-notif").classList.toggle("cache", actif || !possible);
+  $("annonce").classList.toggle("cache", actif || !possible || memoire.lire("reflexe_annonce") === "non");
+}
+async function activerNotif() {
+  try {
+    if (await Notification.requestPermission() !== "granted") return toast("Notifications refusées : Réglages iPhone › Notifications › Réflexe.");
+    const reg = await navigator.serviceWorker.register("../sw-reflexe.js", { scope: "./" });
+    await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(ETAT.vapid) });
+    await appel("reflexe-appli", { action: "push", abonnement: sub.toJSON() });
+    toast("Notifications activées."); etatNotif();
+  } catch (x) { toast(`Notifications : ${x.message}`); }
+}
+$("b-notif").onclick = activerNotif;
+$("annonce").onclick = (e) => { if (e.target.id !== "annonce-x") activerNotif(); };
+$("annonce-x").onclick = () => { memoire.ecrire("reflexe_annonce", "non"); $("annonce").classList.add("cache"); };
+
+// ── réglages (enregistrés à chaque changement) ──
+const AVANCES = [
+  ["sorties.gravite_min", "Ventes : gravité minimale (0-100)", 0, 100, 1], ["sorties.confiance_min", "Ventes : confiance minimale (0-1)", 0, 1, 0.05],
+  ["sorties.suiveur_pct", "Stop suiveur sous le plus haut (%)", 1, 99, 1, true], ["entrees.gravite_min", "Achats : gravité minimale (0-100)", 0, 100, 1],
+  ["entrees.confiance_min", "Achats : confiance minimale (0-1)", 0, 1, 0.05], ["entrees.ligne_max_eur", "Ligne au plus (€)", 1, 1e7, 50],
+  ["entrees.achats_max_jour", "Achats par jour au plus", 0, 1000, 1], ["entrees.hausse_deja_faite_max_pct", "Pas d'achat après une hausse de (%)", 0, 1000, 0.5],
+  ["limites.expiration_min", "Une proposition expire après (min)", 1, 1440, 1], ["limites.glissement_max_pct", "Reconfirmer si le cours bouge de (%)", 0, 100, 0.5],
+  ["limites.pause_h", "Délai entre deux propositions sur une valeur (h)", 0, 720, 1], ["limites.ventes_max_jour", "Ventes proposées par jour au plus", 0, 1000, 1],
+];
+const lire = (o, ch) => ch.split(".").reduce((x, k) => x?.[k], o);
+function poser(o, ch, v) { const k = ch.split("."); let x = o; for (const p of k.slice(0, -1)) x = x[p] ??= {}; x[k[k.length - 1]] = v; }
+let avancesFaits = false;
+function reglages() {
+  const c = ETAT.reglages;
+  if (!avancesFaits) {
+    for (const [ch, lib, a, b, pas, vide] of AVANCES) {
+      const r = el("label", "rangee"); const m = el("span", "milieu"); m.append(el("span", "nom", lib));
+      const i = el("input"); i.type = "number"; i.min = a; i.max = b; i.step = pas; i.dataset.chemin = ch; if (vide) i.dataset.vide = "1";
+      r.append(m, i); $("avances").append(r);
+    }
+    avancesFaits = true;
+    document.querySelectorAll("#p-reglages [data-chemin]").forEach((i) => i.addEventListener("change", enregistrer));
+  }
+  document.querySelectorAll("#p-reglages [data-chemin]").forEach((i) => {
+    const v = lire(c, i.dataset.chemin);
+    if (i.type === "checkbox") i.checked = !!v; else i.value = v == null ? "" : v;
+  });
+  $("r-actif").checked = !ETAT.pause;
+  const t212 = c.courtier === "trading212";
+  $("r-env").classList.toggle("cache", !t212);
+  $("r-reel").classList.toggle("cache", !(t212 && c.trading212.environnement === "live"));
+  $("r-reel-ok").checked = !!ETAT.courtier.reel_ok;
+  $("reel-etat").textContent = ETAT.courtier.reel_ok ? "Valider passe un vrai ordre" : "Coupé : aucun ordre réel ne part";
+  if (t212 && !ETAT.courtier.cle_t212) $("reel-etat").textContent = "Clé Trading 212 absente (secrets Supabase)";
+  $("version").textContent = `Réflexe ${ETAT.version} · analyse ${ETAT.ia ? "par Claude" : "lexicale"}`;
+  // liste de suivi
+  $("liste").replaceChildren(...(ETAT.liste.length ? [el("div", "titre-groupe", "Ma liste de suivi"), (() => {
+    const g = el("div", "groupe");
+    for (const v of ETAT.liste) {
+      const r = el("div", "rangee"); const m = el("button", "milieu"); m.type = "button"; m.style.textAlign = "left"; m.onclick = () => ouvrirValeur(v);
+      m.append(el("span", "nom", v.nom), el("span", "sous", `${v.isin} · ses actus ›`));
+      const b = el("button", "a-valider", "Retirer"); b.type = "button";
+      b.onclick = async () => { b.disabled = true; try { await appel("reflexe-appli", { action: "retirer", isin: v.isin }); await charger(); } catch (x) { toast(x.message); } };
+      r.append(m, b); g.append(r);
+    }
+    return g;
+  })()] : []));
+}
+async function enregistrer() {
+  const nv = {};
+  for (const i of document.querySelectorAll("#p-reglages [data-chemin]")) {
+    let v = i.type === "checkbox" ? i.checked : i.value;
+    if (i.type === "number") v = i.value === "" ? (i.dataset.vide ? null : NaN) : Number(String(i.value).replace(",", "."));
+    poser(nv, i.dataset.chemin, v);
+  }
+  if (nv.courtier === "trading212" && nv.trading212?.environnement === "live") nv.reel_autorise = true;
+  try { await appel("reflexe-appli", { action: "reglages", reglages: nv }); toast("Enregistré"); await charger(); } catch (x) { toast(x.message); await charger(); }
+}
+$("r-actif").onchange = async (e) => { try { await appel("reflexe-appli", { action: "pause", pause: !e.target.checked }); await charger(); } catch (x) { toast(x.message); } };
+$("r-reel-ok").onchange = async (e) => {
+  if (e.target.checked && !confirm("Activer l'argent réel ? Un appui sur Valider passera alors un vrai ordre chez Trading 212.")) { e.target.checked = false; return; }
+  try { await appel("reflexe-appli", { action: "reel", confirmer: e.target.checked }); await charger(); } catch (x) { toast(x.message); await charger(); }
+};
+$("b-essai").onclick = async () => { try { await appel("reflexe-appli", { action: "essai" }); await charger(); onglet("accueil"); const p = ETAT.propositions[0]; if (p?.message_id) ouvrirMessage(p.message_id); } catch (x) { toast(x.message); } };
+$("b-code").onclick = async () => {
+  try { const r = await appel("reflexe-appli", { action: "nouveau_code" }); const ref = new URL(memoire.lire("reflexe_api")).hostname.split(".")[0];
+    ouvrir((c) => { c.append(el("h3", "", "Autre appareil"), el("div", "sous-titre", "Clé valable une heure, une seule fois :")); const t = el("div", "champ"); t.append(el("input")); t.firstChild.value = `${ref}.${r.code}`; t.firstChild.readOnly = true; c.append(t); });
+  } catch (x) { toast(x.message); }
+};
+
+// ── suivre une valeur ──
+function feuilleSuivre() {
+  ouvrir((c) => {
+    c.append(el("h3", "", "Suivre une valeur"), el("div", "sous-titre", "Réflexe pourra te proposer de l'acheter sur une bonne nouvelle."));
+    const f = el("form"); f.autocomplete = "off";
+    const ch = el("div", "champ"); const l = el("label", "", "ISIN"); const i = el("input"); i.placeholder = "FR0000000000"; i.autocapitalize = "characters"; ch.append(l, i);
+    const b = el("button", "pilule", "Suivre"); b.type = "submit"; b.style.width = "100%"; b.style.justifyContent = "center";
+    f.append(ch, b);
+    f.onsubmit = async (ev) => { ev.preventDefault(); b.disabled = true;
+      try { const r = await appel("reflexe-appli", { action: "suivre", isin: i.value.trim().toUpperCase() }); fermer(); toast(`${r.nom} suivi`); await charger(); }
+      catch (x) { toast(x.message); b.disabled = false; } };
+    c.append(f); setTimeout(() => i.focus(), 300);
+  });
+}
+$("b-ajouter").onclick = feuilleSuivre;
+$("b-suivre").onclick = feuilleSuivre;
+
+// ── synchro Trade Republic ──
+function feuilleSync() {
+  ouvrir((c) => {
+    c.append(el("h3", "", "Synchroniser"), el("div", "sous-titre", "Tes lignes Trade Republic, sans le PC. Le PIN n'est jamais enregistré."));
+    const f = el("form"); f.autocomplete = "off"; f.id = "tr-form";
+    const t = el("div", "champ"); t.append(el("label", "", "Téléphone"), el("input")); const tel = t.lastChild; tel.type = "tel"; tel.inputMode = "tel"; tel.placeholder = "+33 6 …"; tel.value = memoire.lire("tr_tel");
+    const p = el("div", "champ"); p.append(el("label", "", "PIN"), el("input")); const pin = p.lastChild; pin.type = "password"; pin.inputMode = "numeric"; pin.maxLength = 4; pin.className = "pin";
+    const b = el("button", "pilule", "Se connecter"); b.type = "submit"; b.style.width = "100%"; b.style.justifyContent = "center";
+    f.append(t, p, b);
+    const zone = el("div"); zone.id = "tr-zone";
+    f.onsubmit = async (ev) => {
+      ev.preventDefault();
+      const n = tel.value.replace(/[\s.-]/g, "").replace(/^0(\d{9})$/, "+33$1"), code = pin.value; pin.value = "";
+      if (!/^\+\d{8,15}$/.test(n)) return toast("Numéro au format +33 6 …");
+      if (!/^\d{4}$/.test(code)) return toast("Le PIN fait 4 chiffres");
+      memoire.ecrire("tr_tel", n); b.disabled = true;
+      try { const r = await appel("reflexe-tr", { telephone: n, pin: code }); f.classList.add("cache"); suivreSync(r.id); }
+      catch (x) { toast(x.message); b.disabled = false; }
+    };
+    c.append(f, zone);
+    if (SYNC && minuterie) { f.classList.add("cache"); suivreSync(SYNC); } else setTimeout(() => (tel.value ? pin : tel).focus(), 300);
+  });
+}
+$("b-sync").onclick = feuilleSync;
+function etape(titre, aide, genre = "") {
+  const z = $("tr-zone"); if (!z) return;
+  z.replaceChildren(el("div", `etape ${genre}`, titre), el("div", "etape-aide", aide || ""));
+}
+function suivreSync(id) {
+  SYNC = id; clearInterval(minuterie);
+  const tour = async () => {
+    let s; try { s = await appel("reflexe-appli", { action: "tr_statut", id }); } catch { return; }
+    const z = $("tr-zone");
+    if (s.statut === "code" && z && !z.querySelector("form")) {
+      const f = el("form"); const ch = el("div", "champ"); ch.append(el("label", "", "Code de ton application d'authentification"), el("input"));
+      const i = ch.lastChild; i.inputMode = "numeric"; i.autocomplete = "one-time-code"; i.maxLength = 8;
+      const b = el("button", "pilule", "Envoyer"); b.type = "submit"; b.style.width = "100%"; b.style.justifyContent = "center";
+      f.append(el("div", "etape", "Code à 6 chiffres"), el("div", "etape-aide", s.message || ""), ch, b);
+      f.onsubmit = async (ev) => { ev.preventDefault(); try { await appel("reflexe-appli", { action: "tr_code", id, code: i.value }); i.value = ""; } catch (x) { toast(x.message); } };
+      z.replaceChildren(f); return;
+    }
+    if (s.statut === "code") { const a = z?.querySelector(".etape-aide"); if (a) a.textContent = s.message || ""; return; }
+    if (s.statut === "confirmation") etape("Confirme dans l'appli Trade Republic", "Ouvre Trade Republic, accepte la connexion, puis reviens ici.");
+    else if (s.statut === "connexion") etape("Connexion…", "");
+    else if (s.statut === "lecture") etape("Lecture de tes lignes…", s.message || "");
+    else if (s.statut === "terminee") { clearInterval(minuterie); minuterie = null; etape("C'est à jour", `${s.bilan?.lignes ?? "?"} lignes · ${eur(s.bilan?.valeur_eur, 0)}`, "ok"); charger(); setTimeout(fermer, 1800); }
+    else if (s.statut === "echec") { clearInterval(minuterie); minuterie = null; etape("Synchro interrompue", s.message || "", "erreur"); $("tr-form")?.classList.remove("cache"); const bb = $("tr-form")?.querySelector("button"); if (bb) bb.disabled = false; }
+  };
+  tour(); minuterie = setInterval(tour, 2000);
+}
+
+function demarrer() {
+  const pret = !!(memoire.lire("reflexe_api") && memoire.lire("reflexe_jeton"));
+  $("v-appairage").classList.toggle("cache", pret);
+  $("v-appli").classList.toggle("cache", !pret);
+  if (pret) charger();
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && memoire.lire("reflexe_jeton")) charger(); });
+setInterval(() => { if (!document.hidden && memoire.lire("reflexe_jeton") && !ouverte()) charger(); }, 30000);
+demarrer();
+</script>
+</body>
+</html>

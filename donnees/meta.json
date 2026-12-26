@@ -1,0 +1,1 @@
+{"v": 1, "kdf": {"name": "PBKDF2", "hash": "SHA-256", "iter": 600000, "salt": "P0h5MXkCOmIfIqu1guKtZg=="}, "cipher": "AES-GCM", "stamp": "234a51ecc28b4827", "nuage": {"stamp": "7000e3990d6261f8", "ts": 1798293872.5245974, "build": "9.1.974baa06"}}
