@@ -1,0 +1,1899 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="reflexe-version" content="202612311036">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Réflexe">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" href="icone-180.png">
+<title>Réflexe</title>
+<style>
+:root { color-scheme: dark; --fond: #000; --texte: #fff; --doux: #8e8e93; --gris: #1c1c1e; --gris2: #2c2c2e; --trait: #38383a;
+  --vert: #30d158; --rouge: #ff453a; --orange: #ff9f0a; --pilule: #e5e5ea; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { background: var(--fond); }
+body { margin: 0; color: var(--texte); font: 16px/1.3 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  padding: calc(env(safe-area-inset-top) + 14px) max(24px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 110px) max(24px, env(safe-area-inset-left)); }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+input, select { font: inherit; color: var(--texte); }
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 8px; }
+.cache { display: none !important; }
+
+/* En-tête : des onglets comme « Épargne  Espèces » */
+.tete { display: flex; align-items: center; gap: min(12px, 3vw); margin-bottom: 20px; }
+.onglet { font-size: min(20px, 5.1vw); font-weight: 800; letter-spacing: -.02em; color: #636366; }
+.onglet[aria-selected="true"] { color: var(--texte); }
+.tete .rond { margin-left: auto; flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--gris2); display: grid; place-items: center; font-weight: 700; color: #d1d1d6; text-decoration: none; }
+
+/* Chiffre principal */
+.etiquette { color: var(--doux); font-size: 16px; font-weight: 600; }
+.valeur { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-top: 6px; }
+.valeur b { font-size: 34px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.var { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.variation { display: block; margin-top: 2px; }
+.rangee.actu { align-items: flex-start; color: inherit; text-decoration: none; }
+.rangee.actu .milieu .nom { white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; font-size: 15px; line-height: 1.3; }
+.rangee.actu .milieu .sous { font-size: 13px; white-space: normal; }
+.badge { font-size: 13px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--gris2); white-space: nowrap; margin-top: 2px; }
+.feuille h4 { font-size: 17px; font-weight: 700; margin: 22px 0 2px; }
+.attention { color: var(--orange); }
+.hausse { color: var(--vert); } .baisse { color: var(--rouge); } .neutre { color: var(--doux); }
+.statut { display: flex; align-items: center; gap: 8px; color: var(--doux); font-size: 13px; margin-top: 10px; }
+.point { width: 8px; height: 8px; border-radius: 50%; background: var(--vert); flex: none; }
+.point.pause { background: var(--rouge); } .point.ferme { background: #636366; }
+
+/* Carte d'annonce (notifications) */
+.annonce { margin: 28px 0 6px; background: linear-gradient(135deg, #f2f2f4, #d9d6d2); color: #000; border-radius: 20px; padding: 16px 18px;
+  display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 16px; }
+.annonce span { flex: 1; }
+.annonce .x { color: #555; font-size: 26px; line-height: 1; padding: 4px; }
+
+/* Listes */
+h2 { font-size: 21px; font-weight: 800; margin: 30px 0 4px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+h2 button { font-size: 14px; font-weight: 600; color: var(--doux); flex: none; }
+.chapeau { color: var(--doux); font-size: 14px; line-height: 1.35; margin: 2px 0 8px; }
+.rangee { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 8px 0; min-height: 54px; }
+.icone { width: 32px; height: 32px; border-radius: 50%; flex: none; display: grid; place-items: center; font-size: 16px; font-weight: 800; background: var(--gris2); }
+.icone.vente { background: rgba(255, 69, 58, .16); color: var(--rouge); }
+.icone.achat { background: rgba(48, 209, 88, .16); color: var(--vert); }
+.icone.ligne { background: var(--gris); color: #d1d1d6; font-size: 12px; }
+.milieu { flex: 1; min-width: 0; }
+.milieu .nom, .milieu .sous { display: block; }
+.milieu .nom { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.milieu .sous { color: var(--doux); font-size: 14px; font-weight: 500; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.droite { text-align: right; font-weight: 600; font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.droite small { display: block; color: var(--doux); font-size: 13px; font-weight: 600; margin-top: 3px; }
+.a-valider { color: #fff; background: var(--gris2); padding: 4px 10px; border-radius: 999px; font-size: 13px; }
+.vide { color: var(--doux); font-size: 15px; padding: 14px 0; }
+
+/* Barre du bas : deux pilules claires */
+.barre { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 12px; padding: 12px max(22px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 12px) max(22px, env(safe-area-inset-left));
+  background: linear-gradient(to top, #000 55%, rgba(0,0,0,0)); z-index: 3; }
+.pilule { flex: 1; background: var(--pilule); color: #000; border-radius: 999px; padding: 14px 20px; font-size: 15px; gap: 10px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; }
+.pilule.noire { background: var(--gris2); color: #fff; }
+.pilule:disabled { opacity: .45; }
+
+/* Feuilles (comme celles de l'appli Trade Republic) */
+.voile { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 8; opacity: 0; pointer-events: none; transition: opacity .3s ease; }
+.voile.ouvert { opacity: 1; pointer-events: auto; }
+.feuille { position: fixed; left: 0; right: 0; bottom: 0; max-height: 92vh; overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  background: var(--gris); border-radius: 26px 26px 0 0; z-index: 9; transform: translateY(105%); visibility: hidden; will-change: transform;
+  transition: transform .34s cubic-bezier(.2,.85,.25,1), visibility 0s linear .34s;
+  padding: 10px max(22px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 22px) max(22px, env(safe-area-inset-left)); }
+.feuille.ouvert { transform: translateY(0); visibility: visible; transition: transform .34s cubic-bezier(.2,.85,.25,1), visibility 0s; }
+.feuille.tire { transition: none; }
+.feuille.haute { height: 88vh; }
+.feuille .milieu .nom, .feuille .milieu .sous { contain: content; }
+.poignee { position: relative; width: 60px; height: 25px; margin: -10px auto 8px; touch-action: none; }
+.poignee::after { content: ""; position: absolute; left: 10px; right: 10px; top: 10px; height: 5px; border-radius: 3px; background: #48484a; }
+html.fige, html.fige body { overflow: hidden; }
+.groupe-actu { border-bottom: 1px solid var(--trait); padding-bottom: 6px; }
+.groupe-actu:last-child { border-bottom: 0; }
+.plus { color: var(--doux); font-size: 13px; font-weight: 600; padding: 2px 0 8px; display: block; }
+.apres { display: block; font-size: 13px; font-weight: 600; margin-top: 2px; }
+.reste { padding-left: 12px; border-left: 2px solid var(--gris2); margin-bottom: 6px; }
+.actu .lien-actu { flex: 1; min-width: 0; color: inherit; text-decoration: none; }
+.point-lu { flex: none; width: 26px; height: 26px; margin: -2px -8px 0 -6px; display: grid; place-items: center; }
+.point-lu::after { content: ""; width: 9px; height: 9px; border-radius: 50%; background: transparent; transition: background .2s; }
+.nonlu .point-lu::after { background: #0a84ff; }
+.rangee.actu.nonlu .milieu .nom { font-weight: 700; }
+.rangee.actu.lu .milieu .nom { color: #aeaeb2; font-weight: 500; }
+.non-lues { color: #0a84ff; font-weight: 600; }
+.tout-lu { color: #0a84ff; font-size: 14px; font-weight: 600; padding: 6px 0; }
+.resume { background: var(--gris2); border-radius: 16px; padding: 14px 16px; margin: 16px 0 6px; }
+.resume p { margin: 0; font-size: 16px; line-height: 1.4; font-weight: 500; }
+.resume small { display: block; color: var(--doux); font-size: 12px; font-weight: 600; margin-top: 6px; }
+/* L'essentiel : une carte, une ligne par chose à savoir */
+.carte { background: var(--gris); border-radius: 18px; padding: 4px 16px; margin-top: 8px; }
+.savoir { display: block; width: 100%; text-align: left; padding: 13px 0; border-bottom: 1px solid var(--trait); }
+.savoir:last-child { border-bottom: 0; }
+.savoir .titre { display: flex; justify-content: space-between; gap: 12px; font-size: 16px; font-weight: 700; }
+.savoir .titre span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.savoir .titre span:last-child { flex: none; font-variant-numeric: tabular-nums; }
+.savoir .dit { display: -webkit-box; -webkit-line-clamp: 9; -webkit-box-orient: vertical; overflow: hidden; font-size: 15px; line-height: 1.38; color: #d1d1d6; margin-top: 3px; }
+.savoir small { display: block; color: var(--doux); font-size: 12px; font-weight: 600; margin-top: 4px; }
+.partie { padding: 12px 0; border-bottom: 1px solid var(--trait); }
+.partie:last-of-type { border-bottom: 0; }
+.partie b { display: block; font-size: 13px; color: var(--doux); font-weight: 600; margin-bottom: 2px; }
+.partie p { margin: 0; font-size: 15px; line-height: 1.4; }
+.puces { display: flex; gap: 8px; overflow-x: auto; margin: 0 -24px; padding: 4px 24px 2px; scrollbar-width: none; }
+.puces::-webkit-scrollbar { display: none; }
+.puce { flex: none; padding: 7px 14px; border-radius: 999px; background: var(--gris2); color: #d1d1d6; font-size: 14px; font-weight: 600; }
+.puce[aria-pressed="true"] { background: var(--texte); color: #000; }
+.puce.plus-theme { background: none; box-shadow: inset 0 0 0 1.5px #48484a; }
+/* Thèmes : ce qui se passe et ce que font les valeurs à gauche, leur évolution sur 3 mois à droite */
+.theme { display: flex; align-items: flex-start; gap: 14px; width: 100%; text-align: left; padding: 11px 0; min-height: 58px; }
+.theme .fait { display: block; margin-top: 2px; font-size: 14px; line-height: 1.35; color: #d1d1d6; }
+.jauge { display: inline-flex; gap: 3px; vertical-align: 1px; margin-right: 7px; }
+.jauge i { width: 7px; height: 7px; border-radius: 50%; background: #48484a; }
+.jauge i.plein { background: var(--vert); }
+.jauge.grande { display: flex; gap: 7px; margin: 10px 0 8px; } .jauge.grande i { width: 14px; height: 14px; }
+.etat { display: inline-block; font-size: 13px; font-weight: 700; padding: 4px 11px; border-radius: 999px; background: var(--gris2); color: #d1d1d6; margin: 2px 0 4px; }
+.etat.depart, .etat.parti { background: rgba(48, 209, 88, .16); color: var(--vert); } .etat.proche { background: rgba(10, 132, 255, .2); color: #64b0ff; }
+.echelle { margin: 10px 0 6px; } .echelle .rangee { padding: 5px 0; min-height: 0; font-size: 15px; } .echelle b { font-variant-numeric: tabular-nums; }
+.duel { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 6px; }
+.duel div { background: var(--gris2); border-radius: 16px; padding: 13px 14px; } .duel b { display: block; font-size: 30px; font-weight: 800; letter-spacing: -.02em; }
+.duel span { display: block; color: #d1d1d6; font-size: 13px; line-height: 1.35; font-weight: 500; }
+.chapeau button, .lien-ligne { color: #0a84ff; font-weight: 600; }
+.lien-ligne { display: block; font-size: 14px; line-height: 1.35; text-align: left; padding: 10px 0 2px; }
+.theme .nom { font-size: 16px; font-weight: 600; display: block; white-space: normal; }
+.theme .sous { color: var(--doux); font-size: 14px; line-height: 1.3; display: block; margin-top: 2px; white-space: normal; }
+.theme .milieu .neuf { display: block; margin-top: 2px; }
+/* Innovations : gagnants, perdants, et ce que les cours en disent */
+.avis { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--gris2); color: #d1d1d6; white-space: nowrap; }
+.avis.pas { background: rgba(10, 132, 255, .2); color: #64b0ff; } .avis.inverse { background: rgba(255, 159, 10, .18); color: #ffb340; }
+.retour { display: block; color: #0a84ff; font-size: 15px; font-weight: 600; padding: 2px 0 8px; }
+.stades { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin: 10px 0 12px; }
+.stades i { height: 5px; border-radius: 3px; background: var(--gris2); } .stades i.fait { background: #0a84ff; }
+.stades span { font-size: 11px; line-height: 1.25; font-weight: 600; color: var(--doux); } .stades span.ici { color: var(--texte); }
+details.effet { border-bottom: 1px solid var(--trait); }
+details.effet > summary { display: flex; gap: 12px; align-items: flex-start; margin: 0; padding: 12px 0; color: var(--texte); }
+details.effet > summary::-webkit-details-marker { display: none; }
+details.effet .nom { white-space: normal; } details.effet .sous { white-space: normal; }
+details.effet .droite { font-size: 14px; }
+details.effet[open] { padding-bottom: 14px; }
+/* Surchauffe : quatre issues sur cent, puis les choix possibles */
+.issues { display: flex; gap: 2px; height: 34px; border-radius: 10px; overflow: hidden; margin: 12px 0 8px; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.issues span { display: grid; place-items: center; min-width: 0; color: #fff; }
+.issues-legende { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; font-size: 13px; font-weight: 500; color: #d1d1d6; }
+.issues-legende span { display: flex; align-items: baseline; } .issues-legende i { flex: none; width: 10px; height: 10px; border-radius: 3px; margin-right: 7px; }
+.choix { width: 100%; border-collapse: collapse; margin: 10px 0 4px; font-size: 14px; }
+.choix th { color: var(--doux); font-size: 12px; font-weight: 600; text-align: right; padding: 4px 0 6px 10px; vertical-align: bottom; } .choix th:first-child, .choix td:first-child { text-align: left; padding-left: 0; }
+.choix td { padding: 9px 0 9px 10px; border-top: 1px solid var(--trait); text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; } .choix td:first-child { font-weight: 500; white-space: normal; line-height: 1.3; }
+.societe .milieu .nom, .societe .milieu .sous { white-space: normal; }
+.societe .droite { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.societe .droite small { margin: 0; }
+.societe .suivre { padding: 0; }
+.theme .mini { flex: none; width: 72px; padding-top: 2px; text-align: right; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.theme .mini svg { display: block; width: 72px; height: 26px; }
+.neuf { color: #0a84ff; font-size: 13px; font-weight: 600; }
+details.calmes > summary { margin: 26px 0 4px; font-size: 16px; color: var(--texte); font-weight: 700; display: flex; justify-content: space-between; }
+details.calmes > summary::-webkit-details-marker { display: none; }
+details.calmes > summary::after { content: "›"; color: var(--doux); transition: transform .2s; }
+details.calmes[open] > summary::after { transform: rotate(90deg); }
+/* Barres horizontales (répartition, pertes) */
+.barre-h { height: 8px; border-radius: 4px; background: var(--gris2); overflow: hidden; margin-top: 7px; }
+.barre-h span { display: block; height: 100%; border-radius: 0 4px 4px 0; background: #0a84ff; }
+.barre-h.perte span { background: var(--rouge); }
+.part .droite { min-width: 88px; }
+.tuiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.tuiles div { background: var(--gris); border-radius: 14px; padding: 11px 12px; min-width: 0; }
+.tuiles b { display: block; font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tuiles span { display: block; color: var(--doux); font-size: 12px; line-height: 1.3; font-weight: 600; white-space: pre-line; }
+.feuille .tuiles div { background: var(--gris2); }
+/* Plan : le portefeuille face au profil */
+.carte.profil { padding: 14px 16px 15px; } .carte.profil .titre { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 18px; font-weight: 800; }
+.carte.profil .titre button { color: #0a84ff; font-size: 14px; font-weight: 600; flex: none; }
+.niveaux { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 12px 0 11px; }
+.niveaux i { height: 34px; border-radius: 9px; display: grid; place-items: center; font-size: 15px; font-style: normal; font-weight: 700; background: #3a3a3c; color: #d1d1d6; }
+.niveaux i.hors { background: none; box-shadow: inset 0 0 0 1.5px #3a3a3c; color: #636366; }
+.niveaux i.toi { background: #fff; color: #000; box-shadow: none; } .niveaux i.toi.trop { background: var(--rouge); color: #fff; }
+.carte.profil p { margin: 0; font-size: 15px; line-height: 1.4; } .carte.profil p + p { color: var(--doux); font-size: 13px; margin-top: 5px; }
+.regles { display: flex; flex-wrap: wrap; gap: 7px; margin: 9px 0 0; }
+.regle { padding: 7px 11px 7px 9px; border-radius: 999px; background: var(--gris); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.regle::before { content: "✓"; color: var(--vert); font-weight: 800; margin-right: 6px; } .regle.non::before { content: "!"; color: var(--rouge); margin: 0 7px 0 2px; }
+#contenu-plan .tuiles div { padding: 11px 9px 11px 11px; }
+.motif { display: block; color: var(--doux); font-size: 13px; font-weight: 600; margin: 14px 0 2px; }
+.equilibre { contain: layout paint; margin-top: 8px; }
+.equilibre button { display: block; width: 100%; text-align: left; padding: 9px 0; }
+.equilibre .haut { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; font-weight: 600; } .equilibre .haut > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.equilibre .haut > span:last-child { flex: none; font-variant-numeric: tabular-nums; } .equilibre .haut em { font-style: normal; font-weight: 500; color: var(--doux); }
+.mesure { display: block; position: relative; height: 9px; border-radius: 5px; background: var(--gris); margin-top: 7px; }
+.mesure i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; background: #0a84ff; transition: width .35s ease, left .35s ease; } .mesure i.trop { background: var(--rouge); }
+.mesure b { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 1px; background: #fff; }
+.mesure.risque { height: 5px; background: none; margin-top: 4px; } .mesure.risque i { background: var(--orange); }
+.legende i.trait { width: 2px; height: 12px; background: #fff; }
+.question { min-height: min(590px, 78vh); } .retour + .question { min-height: calc(min(590px, 78vh) - 30px); }
+.avance { display: flex; gap: 5px; margin: 2px 0 18px; } .avance i { flex: 1; height: 4px; border-radius: 2px; background: #3a3a3c; } .avance i.fait { background: #fff; }
+.reponse { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; text-align: left; background: var(--gris2); border-radius: 16px; padding: 15px 16px; margin-top: 8px; font-size: 16px; font-weight: 600; }
+.reponse small { color: var(--doux); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; } .reponse[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #fff; }
+.choix-secteurs { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; } .feuille .choix-secteurs .puce { background: #3a3a3c; font-size: 15px; padding: 9px 14px; } .feuille .choix-secteurs .puce[aria-pressed="true"] { background: #fff; }
+.pas { display: flex; align-items: center; gap: 12px; background: var(--gris2); border-radius: 16px; padding: 11px 14px; margin-top: 10px; } .pas > span { flex: 1; font-size: 15px; font-weight: 600; line-height: 1.3; }
+.pas button { flex: none; width: 38px; height: 38px; border-radius: 50%; background: #48484a; font-size: 22px; font-weight: 600; line-height: 1; } .pas button:disabled { opacity: .35; } .pas b { flex: none; min-width: 52px; text-align: center; font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.raisons { margin: 4px 0 0; padding: 0; list-style: none; } .raisons li { position: relative; padding: 5px 0 5px 16px; font-size: 15px; line-height: 1.4; color: #e5e5ea; } .raisons li::before { content: ""; position: absolute; left: 1px; top: 12px; width: 6px; height: 6px; border-radius: 50%; background: #636366; }
+/* Courbes */
+.courbe { position: relative; margin: 10px 0 2px; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.courbe svg { display: block; width: 100%; overflow: visible; }
+.lecture { min-height: 20px; font-size: 13px; font-weight: 600; color: var(--doux); font-variant-numeric: tabular-nums; }
+.lecture b { color: var(--texte); }
+.axe { display: flex; justify-content: space-between; color: #8e8e93; font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.legende { display: flex; gap: 16px; font-size: 13px; font-weight: 600; color: #d1d1d6; margin-top: 8px; }
+.legende i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+.periodes { display: flex; gap: 6px; margin: 8px 0 4px; }
+.periodes button { flex: 1; padding: 7px 0; border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--doux); }
+.periodes button[aria-pressed="true"] { background: var(--gris2); color: var(--texte); }
+.attente { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #48484a; border-top-color: #fff; animation: tourne .9s linear infinite; vertical-align: -2px; margin-right: 8px; }
+@keyframes tourne { to { transform: rotate(360deg); } }
+.suivre { color: #0a84ff; font-weight: 700; font-size: 14px; padding: 4px 0; }
+.signal { display: block; font-size: 12px; font-weight: 600; margin-top: 3px; }
+.feuille h3 { font-size: 23px; font-weight: 800; margin: 4px 0 6px; letter-spacing: -.01em; }
+.feuille .sous-titre { color: var(--doux); font-size: 15px; margin-bottom: 18px; }
+.texte { white-space: pre-wrap; font-size: 15px; line-height: 1.45; color: #e5e5ea; overflow-wrap: anywhere; }
+.texte b { color: #fff; }
+.actions { display: flex; gap: 12px; margin-top: 22px; }
+.actions .pilule { justify-content: center; }
+.lien { display: block; text-align: center; color: var(--doux); font-weight: 600; margin-top: 16px; text-decoration: none; }
+.champ { background: var(--gris2); border-radius: 16px; padding: 12px 16px; margin-bottom: 12px; }
+.champ label { display: block; color: var(--doux); font-size: 14px; font-weight: 600; }
+.champ input { width: 100%; background: none; border: 0; font-size: 19px; font-weight: 600; padding: 4px 0; outline: none; }
+.pin { letter-spacing: .6em; }
+.etape { font-size: 19px; font-weight: 700; text-align: center; margin: 26px 0 8px; }
+.etape-aide { color: var(--doux); text-align: center; }
+.erreur { color: var(--rouge); }
+.ok { color: var(--vert); }
+
+/* Réglages : listes groupées */
+.groupe { background: var(--gris); border-radius: 18px; padding: 0 18px; margin-top: 10px; }
+.groupe .rangee { min-height: 52px; padding: 10px 0; }
+.groupe .rangee + .rangee { border-top: 1px solid var(--trait); }
+.groupe .milieu .nom { font-size: 15px; font-weight: 600; white-space: normal; }
+.groupe .milieu .sous { font-size: 13px; font-weight: 500; white-space: normal; }
+.titre-groupe { color: var(--doux); font-size: 13px; font-weight: 600; margin: 24px 4px 0; }
+select, input[type=number] { background: var(--gris2); border: 0; border-radius: 10px; padding: 7px 10px; font-size: 15px; }
+select { appearance: none; -webkit-appearance: none; padding-right: 28px; max-width: 200px; background: var(--gris2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%238e8e93' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 11px center; }
+input[type=number] { width: 92px; text-align: right; }
+.bascule { appearance: none; width: 51px; height: 31px; border-radius: 16px; background: #39393d; position: relative; flex: none; transition: background .2s; cursor: pointer; }
+.bascule::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; transition: transform .2s; }
+.bascule:checked { background: var(--vert); }
+.bascule:checked::after { transform: translateX(20px); }
+details > summary { list-style: none; cursor: pointer; color: var(--doux); font-weight: 600; margin: 28px 4px 0; }
+
+#toast { position: fixed; left: 0; right: 0; width: fit-content; margin: 0 auto; bottom: calc(env(safe-area-inset-bottom) + 100px); background: var(--pilule); color: #000;
+  padding: 12px 20px; border-radius: 999px; font-weight: 700; font-size: 16px; z-index: 10; max-width: 88vw; text-align: center; }
+#bandeau { background: rgba(255,69,58,.15); color: #ffb4ad; padding: 12px 16px; border-radius: 14px; margin-bottom: 16px; font-size: 15px; }
+@media (prefers-reduced-motion: reduce) { .bascule, .bascule::after, .feuille, .voile { transition: none; } .attente { animation-duration: 3s; } }
+</style>
+</head>
+<body>
+<div id="bandeau" class="cache" role="alert"></div>
+
+<!-- Appairage -->
+<section id="v-appairage" class="cache">
+  <div class="tete"><span class="onglet" aria-selected="true">Réflexe</span></div>
+  <p class="etiquette" style="font-size:17px;line-height:1.4">Ouvre Réflexe avec ton lien personnel : l'appli s'ouvre directement. Sinon, colle une clé d'appairage.</p>
+  <form id="f-appairer" autocomplete="off" style="margin-top:22px">
+    <div class="champ"><label for="cle">Clé d'appairage</label>
+      <input id="cle" type="text" placeholder="projet.CODE" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+    <button class="pilule" type="submit" style="width:100%;justify-content:center;margin-top:8px">Appairer cet iPhone</button>
+  </form>
+</section>
+
+<!-- Application -->
+<section id="v-appli" class="cache">
+  <div class="tete" role="tablist">
+    <button class="onglet" role="tab" id="t-accueil" aria-selected="true">Réflexe</button>
+    <button class="onglet" role="tab" id="t-plan" aria-selected="false">Plan</button>
+    <button class="onglet" role="tab" id="t-pistes" aria-selected="false">Pistes</button>
+    <button class="onglet" role="tab" id="t-risques" aria-selected="false">Risques</button>
+    <button class="rond" role="tab" id="t-reglages" aria-selected="false" aria-label="Réglages">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </div>
+
+  <div id="p-accueil">
+    <div class="valeur"><b id="total">—</b></div>
+    <span id="var-jour" class="var variation neutre"></span>
+    <div class="statut"><span id="point" class="point"></span><span id="statut">Chargement…</span></div>
+
+    <div id="annonce" class="annonce cache"><span>Active les notifications ›</span><button class="x" id="annonce-x" aria-label="Plus tard">×</button></div>
+
+    <div id="bloc-propositions" class="cache"><h2>Propositions</h2><div id="propositions"></div></div>
+
+    <h2>À savoir aujourd'hui</h2>
+    <div id="essentiel"></div>
+
+    <h2>Mes lignes <button type="button" id="tri"></button></h2>
+    <div id="lignes"><div class="vide">Synchronise Trade Republic pour voir tes lignes ici.</div></div>
+
+    <div id="bloc-suivies" class="cache"><h2>Valeurs suivies</h2><div id="suivies"></div></div>
+
+    <h2>Bilan du soir</h2>
+    <div id="bilan-soir"></div>
+    <div id="bloc-activite" class="cache"><h2>Activité</h2><div id="activite"></div></div>
+  </div>
+
+  <div id="p-plan" class="cache"><div id="contenu-plan"><div class="vide">Chargement…</div></div></div>
+
+  <div id="p-pistes" class="cache">
+    <div class="puces" id="filtres-pistes"></div>
+    <div id="liste-pistes"><div class="vide">Chargement…</div></div>
+  </div>
+
+  <div id="p-risques" class="cache"><div id="contenu-risques"><div class="vide">Chargement…</div></div></div>
+
+  <div id="p-reglages" class="cache">
+    <div class="titre-groupe">Réflexe</div>
+    <div class="groupe">
+      <label class="rangee"><span class="milieu"><span class="nom">Surveillance active</span><span class="sous">En pause, rien n'est proposé et Valider est refusé.</span></span>
+        <input type="checkbox" class="bascule" id="r-actif"></label>
+      <label class="rangee"><span class="milieu"><span class="nom">Ce que fait Réflexe</span></span>
+        <select data-chemin="mode"><option value="un_clic">Propose, je valide</option><option value="alerte">M'alerte seulement</option></select></label>
+      <label class="rangee"><span class="milieu"><span class="nom">Notifications</span><span class="sous" id="notif-etat">—</span></span>
+        <button class="a-valider" id="b-notif" type="button">Activer</button></label>
+    </div>
+
+    <div class="titre-groupe">Ventes (mauvaise nouvelle sur une ligne)</div>
+    <div class="groupe">
+      <label class="rangee"><span class="milieu"><span class="nom">Me proposer de vendre</span></span><input type="checkbox" class="bascule" data-chemin="sorties.actif"></label>
+      <label class="rangee"><span class="milieu"><span class="nom">Part à vendre (%)</span></span><input type="number" min="1" max="100" step="5" data-chemin="sorties.part_pct" data-unite="%"></label>
+      <label class="rangee"><span class="milieu"><span class="nom">Stop sous mon achat (%)</span><span class="sous">Vide : aucun</span></span><input type="number" min="1" max="99" step="1" data-chemin="sorties.stop_pct" data-vide="1"></label>
+    </div>
+
+    <div class="titre-groupe">Achats (bonne nouvelle sur ma liste de suivi)</div>
+    <div class="groupe">
+      <label class="rangee"><span class="milieu"><span class="nom">Me proposer d'acheter</span></span><input type="checkbox" class="bascule" data-chemin="entrees.actif"></label>
+      <label class="rangee"><span class="milieu"><span class="nom">Montant d'un achat (€)</span></span><input type="number" min="20" step="50" data-chemin="entrees.montant_eur"></label>
+      <label class="rangee"><span class="milieu"><span class="nom">Budget par jour (€)</span></span><input type="number" min="0" step="50" data-chemin="entrees.budget_jour_eur"></label>
+    </div>
+    <div id="liste"></div>
+    <button class="pilule noire" id="b-suivre" type="button" style="width:100%;justify-content:center;margin-top:12px">Suivre une valeur</button>
+
+    <div class="titre-groupe">Courtier</div>
+    <div class="groupe">
+      <label class="rangee"><span class="milieu"><span class="nom">Ordres passés chez</span></span>
+        <select data-chemin="courtier"><option value="simulation">Simulation</option><option value="trading212">Trading 212</option></select></label>
+      <label class="rangee" id="r-env"><span class="milieu"><span class="nom">Compte Trading 212</span></span>
+        <select data-chemin="trading212.environnement"><option value="demo">Démo</option><option value="live">Réel</option></select></label>
+      <label class="rangee" id="r-reel"><span class="milieu"><span class="nom">Argent réel</span><span class="sous" id="reel-etat">—</span></span>
+        <input type="checkbox" class="bascule" id="r-reel-ok"></label>
+    </div>
+
+    <details><summary>Réglages avancés ›</summary>
+      <div class="groupe" id="avances"></div>
+    </details>
+
+    <div class="titre-groupe">État de Réflexe</div>
+    <div class="groupe" id="sante"><div class="rangee"><span class="milieu"><span class="nom">Chargement…</span></span></div></div>
+
+    <div class="titre-groupe">Outils</div>
+    <div class="groupe">
+      <button class="rangee" id="b-essai" type="button"><span class="milieu"><span class="nom">Proposition d'essai</span><span class="sous">Pour voir les boutons, sans ordre réel</span></span><span class="droite">›</span></button>
+      <button class="rangee" id="b-code" type="button"><span class="milieu"><span class="nom">Appairer un autre appareil</span></span><span class="droite">›</span></button>
+    </div>
+    <p class="etiquette" style="font-size:14px;margin-top:22px" id="version"></p>
+  </div>
+
+  <div class="barre">
+    <button class="pilule" id="b-sync" type="button"><span>Synchroniser</span><span aria-hidden="true">⟳</span></button>
+    <button class="pilule" id="b-ajouter" type="button"><span>Suivre</span><span aria-hidden="true">＋</span></button>
+  </div>
+</section>
+
+<div id="voile" class="voile"></div>
+<div id="feuille" class="feuille" role="dialog" aria-modal="true"><div class="poignee"></div><div id="feuille-corps"></div></div>
+<div id="toast" class="cache" role="status" aria-live="polite"></div>
+
+<script type="text/plain" id="code">
+"use strict";
+const $ = (id) => document.getElementById(id);
+// Typographie française : rien ne se coupe avant « € % : ; ? ! », dans les guillemets, ni entre un nombre et son mois ou sa durée ;
+// pas de point doublé après une abréviation (« 10 déc. »)
+const typo = (t) => String(t).replace(/ ([€$%:;?!»])/g, "\u00a0$1").replace(/« /g, "«\u00a0").replace(/([^.])\.\.$/, "$1.")
+  .replace(/(\d) (mois|jours?|janv|févr|mars|avr|mai|juin|juil|août|sept|oct|nov|déc)(?=[\s.,)]|$)/g, "$1\u00a0$2")
+  .replace(/(^|[^\d.,])1\u00a0(janv|févr|mars|avr|mai|juin|juil|août|sept|oct|nov|déc)/g, (_m, a, mois) => `${a}1er\u00a0${mois}`);
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = typo(txt); return e; };
+const eur = (x, d = 2) => x == null ? "—" : Number(x).toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d }) + " €";
+const pc = (x) => x == null ? "" : Math.abs(x) < 0.005 ? "0,00 %" : `${x >= 0 ? "▲" : "▼"} ${Math.abs(x).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} %`;
+const classe = (x) => x == null || Math.abs(x) < 0.005 ? "neutre" : x >= 0 ? "hausse" : "baisse";
+const heure = (ts) => {
+  if (!ts) return "—";
+  const d = new Date(ts * 1000), n = new Date();
+  const hm = d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  return d.toDateString() === n.toDateString() ? hm : `${d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" })} ${hm}`;
+};
+const nombre = (x, d = 1) => Number(x).toLocaleString("fr-FR", { maximumFractionDigits: d }).replace("-", "−");
+const signe = (x, d = 0) => `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.abs(x).toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d })}`;
+const jourCourt = (j, an = false) => new Date(j + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short", ...(an ? { year: "numeric" } : {}) });
+const pluriel = (n, mot, mots = mot + "s") => `${n} ${n > 1 ? mots : mot}`;
+const majuscule = (x) => String(x || "").replace(/^./, (c) => c.toUpperCase());
+const date = (j) => new Date(j + "T12:00:00");
+const jourLong = (j) => date(j).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "long", ...(date(j).getFullYear() !== new Date().getFullYear() && Math.abs(date(j) - Date.now()) > 180 * 864e5 ? { year: "numeric" } : {}) });
+/** « aujourd'hui », « demain », « dans 15 jours ». */
+const dansJours = (j) => { const n = Math.round((date(j) - date(new Date().toLocaleDateString("fr-CA"))) / 864e5); return n <= 0 ? "aujourd'hui" : n === 1 ? "demain" : `dans ${n} jours`; };
+const memoire = { lire: (k) => { try { return localStorage.getItem(k) || ""; } catch { return ""; } },
+  ecrire: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch { /* */ } } };
+// Lien personnel : …/reflexe/#k=<projet>.<jeton>. Le fragment ne quitte jamais le téléphone (jamais envoyé à GitHub).
+const LIEN = /^#k=([a-z0-9]{20})\.([0-9a-f]{64})$/.exec(location.hash);
+if (LIEN) { memoire.ecrire("reflexe_api", `https://${LIEN[1]}.supabase.co`); memoire.ecrire("reflexe_jeton", LIEN[2]); }
+const HASH_LIEN = LIEN ? LIEN[0] : "";
+let VALEUR = null, ZONE = null, RESUME = null, GRAPHE = null, valeurT = null;
+let ETAT = null, MSG = [], SYNC = null, minuterie = null, toastT = null, ONGLET = "accueil";
+
+function bandeau(t) { $("bandeau").textContent = t || ""; $("bandeau").classList.toggle("cache", !t); }
+function toast(t) { const b = $("toast"); b.textContent = t; b.classList.remove("cache"); clearTimeout(toastT); toastT = setTimeout(() => b.classList.add("cache"), 3000); }
+
+async function appel(fonction, corps) {
+  const r = await fetch(`${memoire.lire("reflexe_api")}/functions/v1/${fonction}`, { method: "POST",
+    headers: { "content-type": "application/json", "x-reflexe-appareil": memoire.lire("reflexe_jeton") }, body: JSON.stringify(corps) });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401) { memoire.ecrire("reflexe_jeton", ""); demarrer(); throw new Error("Cet iPhone n'est plus appairé."); }
+  if (!r.ok) throw new Error(j.erreur || `Erreur ${r.status}`);
+  return j;
+}
+
+// ── feuilles ──
+let RETOUR = null;
+/** Ouvre une feuille depuis une autre, avec de quoi revenir à la première. */
+const puis = (retour, ouvre) => { RETOUR = retour; ouvre(); };
+function ouvrir(construire) {
+  const c = $("feuille-corps"), f = $("feuille"), retour = RETOUR; RETOUR = null;
+  c.replaceChildren(); f.classList.remove("haute");
+  if (retour) { const b = el("button", "retour", "‹ Retour"); b.type = "button"; b.onclick = retour; c.append(b); }
+  construire(c);
+  f.style.transform = ""; f.classList.remove("tire"); f.scrollTop = 0;
+  document.documentElement.classList.add("fige");
+  $("voile").classList.add("ouvert"); f.classList.add("ouvert");
+}
+function ouverte() { return $("feuille").classList.contains("ouvert"); }
+function fermer() {
+  VALEUR = null; ZONE_PISTE = null; const f = $("feuille"); f.classList.remove("haute");
+  f.classList.remove("tire"); f.style.transform = ""; $("voile").style.opacity = "";
+  $("voile").classList.remove("ouvert"); f.classList.remove("ouvert"); document.documentElement.classList.remove("fige"); if (location.hash !== HASH_LIEN) history.replaceState(null, "", location.pathname + location.search + HASH_LIEN); }
+$("voile").onclick = fermer;
+// Glisser la feuille vers le bas pour la fermer (depuis la poignée, ou n'importe où quand elle est en haut)
+(() => {
+  const f = $("feuille"); let y0 = null, t0 = 0, dy = 0, tire = false;
+  f.addEventListener("touchstart", (e) => {
+    if (!ouverte() || e.touches.length !== 1) return;
+    const poignee = e.target.closest(".poignee");
+    if (!poignee && (f.scrollTop > 0 || e.target.closest(".courbe"))) return;
+    y0 = e.touches[0].clientY; t0 = Date.now(); dy = 0; tire = false;
+  }, { passive: true });
+  f.addEventListener("touchmove", (e) => {
+    if (y0 === null) return;
+    dy = e.touches[0].clientY - y0;
+    if (!tire && (dy <= 4 || f.scrollTop > 0)) { if (dy < 0) y0 = null; return; }
+    tire = true; e.preventDefault();
+    f.classList.add("tire"); f.style.transform = `translateY(${Math.max(0, dy)}px)`;
+    $("voile").style.opacity = String(Math.max(0, 1 - dy / (f.offsetHeight || 600)));
+  }, { passive: false });
+  const fin = () => {
+    if (y0 === null) return;
+    const vitesse = dy / Math.max(1, Date.now() - t0);
+    y0 = null;
+    if (!tire) return;
+    f.classList.remove("tire"); $("voile").style.opacity = "";
+    if (dy > Math.min(140, f.offsetHeight * 0.25) || vitesse > 0.6) fermer(); else f.style.transform = "";
+  };
+  f.addEventListener("touchend", fin); f.addEventListener("touchcancel", fin);
+})();
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") fermer(); });
+
+// ── appairage ──
+$("f-appairer").onsubmit = async (ev) => {
+  ev.preventDefault();
+  const m = /^(?:https:\/\/)?([a-z0-9]{20})(?:\.supabase\.co)?[.\s/:-]+([A-Za-z0-9]{4,16})$/.exec($("cle").value.trim());
+  if (!m) return bandeau("Clé attendue sous la forme projet.CODE : copie-la telle quelle.");
+  const api = `https://${m[1]}.supabase.co`;
+  try {
+    const r = await fetch(`${api}/functions/v1/reflexe-appli`, { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ action: "appairer", code: m[2] }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.erreur || `Erreur ${r.status}`);
+    memoire.ecrire("reflexe_api", api); memoire.ecrire("reflexe_jeton", j.jeton);
+    $("cle").value = ""; bandeau(""); demarrer();
+  } catch (x) { bandeau(x.message); }
+};
+
+// ── onglets ──
+const ONGLETS = ["accueil", "plan", "pistes", "risques", "reglages"];
+function onglet(nom) {
+  ONGLET = nom;
+  for (const o of ONGLETS) { $("t-" + o).setAttribute("aria-selected", o === nom); $("p-" + o).classList.toggle("cache", o !== nom); }
+  document.querySelector(".barre").classList.toggle("cache", nom !== "accueil");
+  window.scrollTo({ top: 0 });
+  if (nom === "plan") chargerPlan();
+  if (nom === "pistes") chargerPistes();
+  if (nom === "risques") chargerRisques();
+  if (nom === "reglages") chargerSante();
+}
+for (const o of ONGLETS) $("t-" + o).onclick = () => onglet(o);
+
+// ── courbes (lues au doigt) ──
+const sv = (tag, attrs) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); return e; };
+const COULEUR = { vert: "#30d158", rouge: "#ff453a", orange: "#ff9f0a", bleu: "#0a84ff", gris: "#8e8e93" };
+const trace = (pts) => pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join("");
+/**
+ * series : [{ valeurs, couleur }] sur les mêmes abscisses ; lire(i) : ce qui s'affiche pendant la lecture au doigt, repos : le reste du temps ;
+ * bords : [gauche, droite] ; repere : ligne pointillée ; faits : [{ i, sens, texte }] posés sur la première série ; log : échelle qui montre les multiplications.
+ */
+function courbe({ series, lire, repos, bords, repere = null, faits = [], log = false, haut = 150, nom = "" }) {
+  const zone = el("div"), lecture = el("div", "lecture"), c = el("div", "courbe");
+  const L = Math.max(240, Math.min(900, document.documentElement.clientWidth) - 46), H = haut, m = 8, f = log ? (x) => Math.log(Math.max(1, x)) : (x) => x;
+  const tous = series.flatMap((s) => s.valeurs).map(f); if (repere != null) tous.push(f(repere));
+  let mi = Math.min(...tous), ma = Math.max(...tous); if (ma - mi < 1e-9) { mi -= 1; ma += 1; }
+  const n = series[0].valeurs.length, X = (i) => 5 + (n > 1 ? (i / (n - 1)) * (L - 10) : 0), Y = (v) => m + (1 - (f(v) - mi) / (ma - mi)) * (H - 2 * m);
+  const s = sv("svg", { viewBox: `0 0 ${L} ${H}`, role: "img", "aria-label": nom });
+  if (repere != null) s.append(sv("line", { x1: 0, x2: L, y1: Y(repere), y2: Y(repere), stroke: "#48484a", "stroke-width": 1.5, "stroke-dasharray": "2 5", "stroke-linecap": "round" }));
+  for (const x of [...series].reverse()) s.append(sv("path", { d: trace(x.valeurs.map((v, i) => [X(i), Y(v)])), fill: "none", stroke: x.couleur, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+  for (const x of faits) s.append(sv("circle", { cx: X(x.i), cy: Y(series[0].valeurs[x.i]), r: 5, fill: x.sens < 0 ? COULEUR.rouge : x.sens > 0 ? COULEUR.vert : COULEUR.orange, stroke: "#1c1c1e", "stroke-width": 2 }));
+  const trait = sv("line", { y1: 0, y2: H, stroke: "#8e8e93", "stroke-width": 1, visibility: "hidden" });
+  const points = series.map((x) => sv("circle", { r: 4.5, fill: x.couleur, stroke: "#000", "stroke-width": 2, visibility: "hidden" }));
+  s.append(trait, ...points);
+  const dire = (x) => lecture.replaceChildren(...(typeof x === "string" ? [x] : x).map((y) => (typeof y === "string" ? typo(y) : y)));
+  let actif = n - 1;
+  const montrer = (i) => {
+    actif = Math.max(0, Math.min(n - 1, i));
+    for (const e of [trait, ...points]) e.setAttribute("visibility", "visible");
+    trait.setAttribute("x1", X(actif)); trait.setAttribute("x2", X(actif));
+    points.forEach((p, k) => { p.setAttribute("cx", X(actif)); p.setAttribute("cy", Y(series[k].valeurs[actif])); });
+    const pres = faits.filter((x) => Math.abs(x.i - actif) <= Math.max(0, Math.round(n / 45))).sort((x, y) => Math.abs(x.i - actif) - Math.abs(y.i - actif))[0];
+    const l = lire(actif); dire(pres ? [...(typeof l === "string" ? [l] : l), ` · ${pres.texte}`] : l);
+  };
+  const cacher = () => { for (const e of [trait, ...points]) e.setAttribute("visibility", "hidden"); dire(repos); };
+  const viserX = (e) => { const b = c.getBoundingClientRect(); montrer(Math.round((((e.clientX - b.left) / b.width) * L - 5) / (L - 10) * (n - 1))); };
+  c.addEventListener("pointerdown", viserX); c.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse" || e.pressure > 0 || e.buttons) viserX(e); });
+  for (const x of ["pointerup", "pointercancel", "pointerleave"]) c.addEventListener(x, cacher);
+  c.tabIndex = 0;
+  c.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") montrer(actif - 1); else if (e.key === "ArrowRight") montrer(actif + 1); });
+  c.addEventListener("blur", cacher);
+  c.append(s); dire(repos); zone.append(lecture, c);
+  if (bords) { const a = el("div", "axe"); a.append(el("span", "", bords[0]), el("span", "", bords[1])); zone.append(a); }
+  return zone;
+}
+/** Petite courbe d'une ligne de thème (échelle qui montre les multiplications ; `plancher` : amplitude en dessous de laquelle elle reste plate). */
+function mini(valeurs, couleur, plancher = 0.7) {
+  const L = 72, H = 26, f = (x) => Math.log(Math.max(1, x)), y = valeurs.map(f), mi = Math.min(...y), ma = Math.max(...y, mi + plancher);
+  const s = sv("svg", { viewBox: `0 0 ${L} ${H}`, "aria-hidden": "true" });
+  s.append(sv("path", { d: trace(y.map((v, i) => [1 + (i / Math.max(1, y.length - 1)) * (L - 2), 2 + (1 - (v - mi) / (ma - mi)) * (H - 4)])), fill: "none", stroke: couleur, "stroke-width": 1.8, "stroke-linejoin": "round" }));
+  return s;
+}
+
+// ── onglet Pistes ──
+let PISTES = null, FILTRE_PISTES = "Tout", ZONE_PISTE = null, pisteT = null;
+async function chargerPistes() {
+  try { PISTES = await appel("reflexe-appli", { action: "pistes" }); afficherPistes(); }
+  catch (x) { if (!PISTES) $("liste-pistes").replaceChildren(el("div", "vide", x.message)); }
+}
+/** Un point par spécialiste mesuré ; verts : ceux qui sont près de leur plus haut d'un an. */
+function jauge(pleins, n, genre = "") {
+  const s = el("span", `jauge ${genre}`); s.setAttribute("aria-hidden", "true");
+  for (let i = 0; i < n; i++) s.append(el("i", i < pleins ? "plein" : "")); return s;
+}
+/** Fait précédé de sa flèche : favorable ou non aux ventes du thème. */
+function avecSens(e, sens, texte) { if (sens) e.append(el("span", sens > 0 ? "hausse" : "baisse", sens > 0 ? "▲ " : "▼ ")); e.append(typo(texte)); return e; }
+function rangeeTheme(p) {
+  const r = el("button", "theme"); r.type = "button"; r.onclick = () => ouvrirPiste(p.id, p.nom);
+  const m = el("span", "milieu"), nom = el("span", "nom", p.nom), v = el("span", "sous"), d = el("span", "mini");
+  if (p.nouveau) nom.append(" ", el("span", "neuf", "nouveau"));
+  m.append(nom);
+  // Un fait cité par un seul média n'est montré que dans la fiche
+  if (p.fait && (p.marquant || p.fait.medias > 1)) m.append(avecSens(el("span", "fait"), p.fait.sens, p.fait.fait));
+  if (p.n >= 3) v.append(jauge(p.hauts, p.n), typo(p.depart ? `départ ${p.franc ? "" : "sans élan "}le ${jourCourt(p.depart)}${Math.abs(p.depuis) >= 1 ? `, ${signe(p.depuis)} %` : ""}` : p.groupe === "proche" && p.dit ? p.dit.replace(/^I/, "i") : `${p.hauts} sur ${p.n} au plus haut`)); else v.append(typo(p.phrase));
+  m.append(v);
+  if (p.groupe === "proche" && p.chance != null) m.append(el("span", "sous", `Départ dans le mois : ${surCent(p.chance)}`));
+  if (p.detenues?.length) m.append(el("span", "neuf", `Tu détiens ${p.detenues.slice(0, 2).join(", ")}${p.detenues.length > 2 ? "…" : ""}`));
+  if (p.indice?.length > 5) d.append(mini(p.indice, p.perf_1m >= 0 ? COULEUR.vert : COULEUR.rouge, 0.1));
+  if (p.perf_1m != null) d.append(el("span", classe(p.perf_1m), `${signe(p.perf_1m)} %`), el("span", "sous", "en 1 mois"));
+  r.append(m, d); return r;
+}
+const surCent = (x) => `${Math.round(x)} fois sur 100`;
+function rangeeRemede(x) {
+  const r = el("button", "theme"); r.type = "button"; r.onclick = () => ouvrirRemede(x);
+  const m = el("span", "milieu"); m.append(el("span", "nom", `${majuscule(x.maladie)} : ${x.marque}`), el("span", "sous", `${x.societe?.nom || x.labo}${x.enjeu === "fort" ? ", petit laboratoire" : ""} · autorisé le ${jourCourt(x.autorise)}`));
+  if (x.detenue) m.append(el("span", "neuf", "Tu détiens cette valeur"));
+  const d = el("span", "mini"); if (x.societe?.perf != null) d.append(el("span", classe(x.societe.perf), `${signe(x.societe.perf)} %`), el("span", "sous", "depuis"));
+  r.append(m, d); return r;
+}
+const finEssai = (x) => (x.jour_connu ? jourCourt(x.fin) : date(x.fin).toLocaleDateString("fr-FR", { month: "short", year: "numeric" }));
+function rangeeEssai(x) {
+  const r = el("button", "theme"), m = el("span", "milieu"); r.type = "button"; r.onclick = () => ouvrirEssai(x);
+  m.append(el("span", "nom", x.maladie ? `${majuscule(x.maladie)} : ${x.produit}` : majuscule(x.produit)), el("span", "sous", `${x.societe?.nom || x.labo} · ${x.enjeu === "fort" ? "petit laboratoire" : `${nombre(x.patients, 0)} patients`}`));
+  if (x.detenue) m.append(el("span", "neuf", "Tu détiens cette valeur"));
+  const d = el("span", "mini"); d.append(typo(finEssai(x))); r.append(m, d); return r;
+}
+/** Une société : ce qu'elle fait à gauche, son évolution et « Suivre » à droite. */
+function rangeeSociete(s, sous, perf, etat, decimales = 0) {
+  const r = el("div", "rangee societe"), m = el("span", "milieu"), d = el("span", "droite"), nom = el("span", "nom"); if (s.haut) nom.append(jauge(1, 1)); nom.append(s.nom); m.append(nom, el("span", "sous", sous));
+  if (perf != null) d.append(el("span", classe(perf), `${signe(perf, decimales)} %`));
+  d.append(etat.detenue ? el("small", "", "Détenue") : boutonSuivre(s.isin, s.nom, etat.suivie)); r.append(m, d); return r;
+}
+const estSuivie = (isin) => (ETAT?.liste || []).some((s) => s.isin === isin);
+/** Liste courte avec « Voir tout ». */
+function listeCourte(liste, rendu, n) {
+  const z = el("div"); z.append(...liste.slice(0, n).map((x) => rendu(x)));
+  if (liste.length > n) { const b = el("button", "suivre", `Voir les ${liste.length} ›`); b.type = "button"; b.onclick = () => { b.remove(); z.append(...liste.slice(n).map((x) => rendu(x))); }; z.append(b); }
+  return z;
+}
+// ── innovations : qui gagne, qui perd, et ce que la Bourse en dit déjà ──
+const STADES = ["Laboratoire", "Essais", "Premiers clients", "Grande échelle"], APPUIS = ["", "Un raisonnement, sans chiffre publié", "Des contrats ou des annonces", "Des chiffres publiés"];
+const AVIS = { pas: "Pas encore dans les cours", partie: "En partie dans les cours", deja: "Déjà dans les cours", inverse: "La Bourse dit l'inverse" };
+const fleche = (s) => (s > 0 ? "▲" : s < 0 ? "▼" : "↕"), teinte = (s) => (s > 0 ? "hausse" : s < 0 ? "baisse" : "neutre");
+const enListe = (l, n) => l.slice(0, n).map((x, i) => (i ? x.charAt(0).toLowerCase() + x.slice(1) : x)).join(", ") + (l.length > n ? "…" : "");
+/** « maintenant » → « dès maintenant » ; « 2027-2030 » → « entre 2027 et 2030 ». */
+const horizon = (q) => (!q ? "" : /^\d{4}$/.test(q) ? `en ${q}` : /^\d{4}-\d{4}$/.test(q) ? `entre ${q.slice(0, 4)} et ${q.slice(5)}` : q === "maintenant" ? "dès maintenant" : q);
+/** « en un an » ou « depuis le 30 nov. » : la période sur laquelle les cours sont comparés. */
+const periode = (depuis, seances) => (depuis ? `depuis le ${jourCourt(depuis)}` : seances >= 240 ? "en un an" : `en ${pluriel(Math.max(1, Math.round((seances || 21) / 21)), "mois", "mois")}`);
+function rangeeInnovation(v) {
+  const r = el("button", "theme"), m = el("span", "milieu"), nom = el("span", "nom", v.nom); r.type = "button"; r.onclick = () => ouvrirInnovation(v.id, v.nom);
+  if (v.nouveau) nom.append(" ", el("span", "neuf", "nouveau")); m.append(nom);
+  if (v.attente) { m.append(el("span", "sous", v.echec ? "L'analyse n'a pas abouti" : "Claude prépare l'analyse : quelques minutes")); r.append(m); return r; }
+  for (const x of [1, -1]) { const l = v.effets.filter((y) => y.sens === x).map((y) => y.marche); if (l.length) m.append(avecSens(el("span", "fait"), x, enListe(l, 3))); }
+  const pas = v.effets.filter((y) => y.avis === "pas").length;
+  m.append(el("span", "sous", [STADES[v.stade - 1], pas ? `${pluriel(pas, "effet")} pas encore dans les cours` : null].filter(Boolean).join(" · ")));
+  if (v.signal) m.append(el("span", "neuf hausse", v.signal.groupe === "depart" ? `Départ repéré en Bourse le ${jourCourt(v.signal.depart)}` : "Un départ approche en Bourse"));
+  if (v.lignes?.length) m.append(el("span", "neuf", `Tes lignes : ${v.lignes.slice(0, 3).map((x) => `${fleche(x.sens)} ${x.nom}`).join(", ")}${v.lignes.length > 3 ? "…" : ""}`));
+  r.append(m, el("span", "droite sous", "›")); return r;
+}
+function rangeeEffet(x, retour = null) {
+  const r = el("button", "savoir"), h = el("span", "titre"), t = el("span"), aller = () => ouvrirInnovation(x.v.id, x.v.nom); r.type = "button"; r.onclick = () => (retour ? puis(retour, aller) : aller());
+  t.append(el("span", teinte(x.sens), `${fleche(x.sens)} `), x.marche); h.append(t); if (x.perf != null) h.append(el("span", classe(x.perf), `${signe(x.perf)} %`));
+  r.append(h, el("small", "", `${x.v.nom} · ${x.sens > 0 ? "devrait gagner" : x.sens < 0 ? "devrait perdre" : "peut gagner ou perdre"} ${horizon(x.quand)}`)); return r;
+}
+/** Effets de toutes les innovations, du mieux appuyé et du plus proche au plus lointain. */
+function tousEffets(l) {
+  const quand = (x) => (/maintenant/.test(x.quand) ? 0 : /^2027/.test(x.quand) ? 1 : /après/.test(x.quand) ? 3 : 2);
+  return l.flatMap((v) => (v.effets || []).map((x) => ({ ...x, v }))).sort((a, b) => (b.appui * 2 - quand(b)) - (a.appui * 2 - quand(a)));
+}
+/** « ; marché mondial +18 % » : le repère d'un an, le même pour presque tous les effets. */
+const mondeAn = (E) => { const x = E.find((y) => y.seances >= 240 && y.monde != null); return x ? ` ; marché mondial ${signe(x.monde)} %` : ""; };
+function feuilleCarte(liste) {
+  ouvrir((c) => {
+    const E = tousEffets(liste), dits = { pas: "Le métier n'a pas bougé autrement que le marché mondial. L'effet peut venir plus tard, ou jamais.", partie: "Le mouvement a commencé.", deja: "Le métier a déjà beaucoup bougé dans ce sens : l'avance est prise.", inverse: "Le métier est allé dans l'autre sens. La Bourse n'y croit pas, ou regarde autre chose." };
+    c.append(el("h3", "", "Qui gagne, qui perd"), el("p", "chapeau", `${E.length} effets, rangés selon ce que les cours en disent déjà. À droite, l'évolution moyenne des sociétés du métier, en un an le plus souvent${mondeAn(E)}.`));
+    for (const [k, t] of Object.entries(AVIS)) { const l = E.filter((x) => x.avis === k); if (!l.length) continue; const z = el("div", "carte"); z.style.background = "none"; z.style.padding = "0"; z.append(listeCourte(l, (x) => rangeeEffet(x, () => feuilleCarte(liste)), 6)); c.append(el("h4", "", `${t} (${l.length})`), el("p", "chapeau", dits[k]), z); }
+    const s = E.filter((x) => x.sens && x.suivi?.seances >= 21); if (s.length) c.append(el("h4", "", "Ce que l'analyse a donné"), el("p", "texte", `${s.filter((x) => (x.suivi.perf - x.suivi.monde) * x.sens > 0).length} effets sur ${s.length} sont allés dans le sens annoncé depuis que l'analyse est écrite, face au marché mondial.`));
+    c.append(el("p", "statut", "Un raisonnement, pas un signal vérifié sur le passé. Je ne suis pas conseiller financier."));
+  });
+}
+function blocInnovations(l, seul) {
+  if (!l.length) return [];
+  const z = [], pas = tousEffets(l).filter((x) => x.avis === "pas" && x.sens), vus = new Set(), choix = pas.filter((x) => !vus.has(x.v.id) && vus.add(x.v.id)).slice(0, 4);
+  z.push(el("h2", "", "Innovations : qui gagne, qui perd"), el("p", "chapeau", "Ce que chaque nouveauté change pour les métiers cotés en Bourse, et si les cours en tiennent déjà compte. Un raisonnement, pas un signal vérifié."));
+  if (choix.length && !seul) {
+    const c = el("div", "carte"), t = el("div", "savoir"); t.append(el("span", "titre", "Pas encore dans les cours"), el("small", "", `Évolution moyenne en un an${mondeAn(choix)}`)); c.append(t, ...choix.map((x) => rangeeEffet(x))); z.push(c);
+    const b = el("button", "lien-ligne", "Voir tous les effets ›"); b.type = "button"; b.onclick = () => feuilleCarte(l); z.push(b);
+  }
+  z.push(listeCourte(l, rangeeInnovation, seul ? 20 : 5));
+  const b = el("button", "suivre", "＋ Analyser une autre innovation"); b.type = "button"; b.onclick = feuilleInnovation; z.push(b);
+  return z;
+}
+function feuilleInnovation() {
+  ouvrir((c) => {
+    c.append(el("h3", "", "Analyser une innovation"), el("div", "sous-titre", "En quelques mots : « taxis volants », « viande cultivée », « supraconducteurs »… Claude cherche les faits, puis les métiers et les sociétés qui gagnent ou qui perdent. Quelques minutes."));
+    const f = el("form"), ch = el("div", "champ"), i = el("input"), b = el("button", "pilule", "Analyser"); f.autocomplete = "off"; ch.append(el("label", "", "Innovation"), i);
+    b.type = "submit"; b.style.width = "100%"; b.style.justifyContent = "center"; f.append(ch, b);
+    f.onsubmit = async (ev) => { ev.preventDefault(); b.disabled = true;
+      try { const nom = majuscule(i.value.trim()), x = await appel("reflexe-appli", { action: "innovation_ajouter", nom }); chargerPistes(); ouvrirInnovation(x.id, nom); }
+      catch (x) { toast(x.message); b.disabled = false; } };
+    c.append(f); setTimeout(() => i.focus(), 350);
+  });
+}
+async function ouvrirInnovation(id, nom) {
+  ouvrir((c) => { c.append(el("h3", "", nom || "Innovation")); ZONE_PISTE = el("div"); ZONE_PISTE.append(el("div", "vide", "Chargement…")); c.append(ZONE_PISTE); });
+  $("feuille").classList.add("haute"); $("feuille").scrollTop = 0;
+  const zone = ZONE_PISTE, pret = performance.now() + 360; clearTimeout(pisteT);
+  const tour = async (n) => {
+    let v; try { v = await appel("reflexe-appli", { action: "innovation", id }); } catch (x) { if (ZONE_PISTE === zone && !zone.dataset.sig) zone.replaceChildren(el("div", "vide", x.message)); return; }
+    if (performance.now() < pret) await pause(pret - performance.now());
+    if (ZONE_PISTE !== zone) return;
+    const sig = JSON.stringify([v.attente, v.etape, v.echec, v.analyse, v.effets?.map((x) => x.mesure?.perf)]);
+    if (zone.dataset.sig !== sig) { zone.dataset.sig = sig; if (v.nom && zone.previousSibling) zone.previousSibling.textContent = v.nom; rendreInnovation(zone, v); }
+    if (v.attente && !v.echec && n < 60) pisteT = setTimeout(() => { if (ZONE_PISTE === zone) tour(n + 1); }, 8000);
+  };
+  tour(0);
+}
+function rendreInnovation(zone, v) {
+  const revenir = () => ouvrirInnovation(v.id, v.nom);
+  const retirer = el("button", "lien", "Ne plus suivre cette innovation"); retirer.type = "button"; retirer.style.width = "100%";
+  retirer.onclick = async () => { retirer.disabled = true; try { await appel("reflexe-appli", { action: "innovation_retirer", id: v.id }); fermer(); toast("Innovation retirée"); chargerPistes(); } catch (x) { retirer.disabled = false; toast(x.message); } };
+  if (v.attente) {
+    const l = el("p", "texte"); if (!v.echec) l.append(el("span", "attente")); l.append(v.echec ? `L'analyse n'a pas abouti : ${v.echec}. Essaie avec d'autres mots.` : v.etape === 2 ? "Les faits sont trouvés. Claude cherche maintenant qui gagne et qui perd." : "Claude cherche les faits. L'analyse arrive dans quelques minutes : tu peux fermer, elle continue.");
+    return zone.replaceChildren(l, retirer);
+  }
+  const st = el("div", "stades"), z = [el("p", "texte", v.clair), st];
+  STADES.forEach((_x, i) => st.append(el("i", i < v.stade ? "fait" : ""))); STADES.forEach((x, i) => st.append(el("span", i === v.stade - 1 ? "ici" : "", x)));
+  if (v.signal) { const b = el("button", "lien-ligne", v.signal.groupe === "depart" ? `Ses valeurs démarrent : départ repéré le ${jourCourt(v.signal.depart)} ›` : `Le thème « ${v.signal.nom} » approche d'un départ ›`); b.type = "button"; b.onclick = () => puis(revenir, () => ouvrirPiste(v.signal.id, v.signal.nom)); z.push(b); }
+  z.push(el("h4", "", "Qui gagne, qui perd"), el("p", "chapeau", "Touche un métier pour voir pourquoi, et ses sociétés."));
+  for (const x of v.effets) {
+    const d = el("details", "effet"), h = el("summary"), m = el("span", "milieu"), dr = el("span", "droite"), nom = el("span", "nom"), y = x.mesure;
+    nom.append(el("span", teinte(x.sens), `${fleche(x.sens)} `), x.marche); m.append(nom, el("span", "sous", majuscule([x.sens ? null : "peut gagner ou perdre", horizon(x.quand), x.ricochet ? "par ricochet" : null].filter(Boolean).join(", "))));
+    if (y?.avis) m.append(el("span", `avis ${y.avis}`, AVIS[y.avis])); if (y) dr.append(el("span", classe(y.perf), `${signe(y.perf)} %`), el("small", "", periode(y.seances >= 240 ? null : y.depuis, y.seances)));
+    h.append(m, dr); d.append(h, el("p", "texte", x.pourquoi));
+    const s = el("p", "chapeau", APPUIS[x.appui] || ""); if (x.source?.lien) { const a = el("a", "lien-ligne", `${x.source.nom} ›`); a.href = x.source.lien; a.target = "_blank"; a.rel = "noopener"; a.style.display = "inline"; s.append(" : ", a); } d.append(s);
+    if (y) d.append(el("p", "chapeau", `${y.n < x.societes.length ? `En moyenne sur ${pluriel(y.n, "spécialiste")}` : "En moyenne"} : ${signe(y.perf)} % ${periode(y.seances >= 240 ? null : y.depuis, y.seances)}, marché mondial ${signe(y.monde)} %.${y.suivi?.seances >= 5 ? ` Depuis l'analyse : ${signe(y.suivi.perf, 1)} % contre ${signe(y.suivi.monde, 1)} %.` : ""}${x.societes.some((q) => q.perf == null) ? " Sans chiffre : arrivée en Bourse trop récente." : ""}`));
+    d.append(...x.societes.map((q) => rangeeSociete(q, majuscule(q.role || q.isin), q.perf, q))); z.push(d);
+  }
+  if (v.lignes?.length) z.push(el("h4", "", "Tes lignes concernées"), ...v.lignes.map((l) => {
+    const r = el("button", "theme"), m = el("span", "milieu"); r.type = "button"; r.onclick = () => { const p = (ETAT?.positions || []).find((q) => q.isin === l.isin); if (p) puis(revenir, () => ouvrirValeur(p)); };
+    m.append(el("span", "nom", l.nom), avecSens(el("span", "fait"), l.sens, l.pourquoi), el("span", "sous", l.marche)); r.append(m, el("span", "droite sous", "›")); return r;
+  }));
+  if (v.faits?.length) z.push(el("h4", "", "Ce qui s'est passé"), ...v.faits.map((x) => lienFait(x.fait, [quandFait(x.jour), x.source].filter(Boolean).join(" · "), x.lien)));
+  if (v.guetter?.length) z.push(el("h4", "", "À guetter"), ...v.guetter.map((x) => lienFait(x.quoi, x.date.length === 4 ? `En ${x.date}` : majuscule(quandFait(x.date)), null)));
+  if (v.contre) z.push(el("h4", "", "Ce qui peut donner tort à l'analyse"), el("p", "texte", v.contre));
+  for (const t of v.themes || []) { const b = el("button", "lien-ligne", `Suivi du thème « ${t.nom} » ›`); b.type = "button"; b.onclick = () => puis(revenir, () => ouvrirPiste(t.id, t.nom)); z.push(b); }
+  z.push(el("p", "statut", `Analyse de Claude du ${date(v.analyse).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}${v.actualise ? `, faits à jour au ${jourCourt(v.actualise)}` : ""}. ${v.note ? `${v.note} ` : ""}Un raisonnement à étudier, pas un conseil : je ne suis pas conseiller financier.`), retirer);
+  zone.replaceChildren(...z);
+}
+
+// ── candidates aux grandes hausses ──
+const PROFILS = { elan: { nom: "Élan", dit: "Très agitées, au plus haut, dans un groupe qui monte ensemble. C'était le profil de Sandisk fin 2025." }, chute: { nom: "Grande chute", dit: "Très agitées, et la moitié de leur valeur perdue en un an. Quand l'une se relève, elle double." },
+  essais: { nom: "Essai décisif", dit: "Des laboratoires dont un grand résultat d'essai est attendu d'ici fin 2027. C'est ainsi que Moderna a été multipliée par huit." } };
+function rangeeProfil(C, g) {
+  const r = el("button", "theme"), m = el("span", "milieu"), d = el("span", "mini"), P = PROFILS[g.cle], p = C.profils[g.cle]; r.type = "button"; r.onclick = () => feuilleCandidates(g.cle);
+  m.append(el("span", "nom", `${P.nom} : ${pluriel(g.societes.length, "valeur")}`), el("span", "fait", `${g.societes.slice(0, 3).map((s) => s.nom).join(", ")}…`), el("span", "sous", p ? `Sur 100 : ${p.double} doublent en un an, ${p.perte} perdent 30 % ou plus` : "Un résultat peut doubler ou couper en deux le cours"));
+  if (g.doublees || g.perdues) m.append(el("span", "neuf", `Depuis janvier : ${g.doublees} ${g.doublees > 1 ? "ont" : "a"} doublé, ${g.perdues} ${g.perdues > 1 ? "ont" : "a"} perdu 30 % ou plus`));
+  if (g.perf != null) d.append(el("span", classe(g.perf), `${signe(g.perf)} %`), el("span", "sous", "depuis")); else d.append(el("span", "sous", "›")); r.append(m, d); return r;
+}
+function feuilleCandidates(cle) {
+  const C = PISTES?.candidates; if (!C) return;
+  ouvrir((c) => {
+    const g = C.groupes.find((x) => x.cle === cle), P = PROFILS[cle], p = C.profils[cle], t = C.profils.toutes;
+    c.append(el("h3", "", P.nom), el("p", "texte", P.dit));
+    if (p) {
+      const d = el("div", "duel"), bloc = (x, y) => { const b = el("div"); b.append(el("b", "", x), el("span", "", y)); d.append(b); }; bloc(`${p.double} %`, `ont doublé en un an, contre ${t.double} % des valeurs prises au hasard`); bloc(`${p.perte} %`, `ont perdu 30 % ou plus, contre ${t.perte} % au hasard`);
+      c.append(d, el("p", "texte", `En moyenne ${signe(p.moyenne)} % en un an, contre ${signe(t.moyenne)} %. Mais la moitié n'a pas fait mieux que ${signe(p.milieu)} % : quelques envolées tirent la moyenne.`));
+    } else c.append(el("p", "texte", "Ici, pas de statistique : tout tient au résultat de l'essai. Une réussite peut doubler le cours en un jour, un échec le couper en deux."));
+    c.append(el("h4", "", "Les valeurs"), el("p", "chapeau", `Liste figée le ${date(C.debut).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}. ${g.perf != null ? `Depuis : ${signe(g.perf, 1)} % en moyenne, marché mondial ${signe(g.monde, 1)} %.` : "Le suivi commence à la première séance de janvier."}`),
+      ...[...g.societes].sort((a, b) => (b.perf ?? -999) - (a.perf ?? -999)).map((s) => rangeeSociete(s, majuscule(s.role || s.isin), s.perf, s)));
+    const l = el("button", "lien-ligne", "Aurait-on pu voir venir les hausses de 2026 ? ›"); l.type = "button"; l.onclick = () => puis(() => feuilleCandidates(cle), feuille2026); c.append(l, el("p", "statut", "Une liste à étudier, pas des conseils d'achat : je ne suis pas conseiller financier."));
+  });
+}
+/** Les plus fortes hausses de 2026, et ce qui se voyait au 1er janvier. */
+function feuille2026() {
+  const L = [["Moderna", 733, "Par le calendrier", "Un essai décisif attendu « en 2026 ». Résultat le 19 août : +177 % en un jour. Rien ne disait qu'il réussirait."], ["Okta, Palo Alto, Fortinet", 176, "Non", "Aucun élan dans leurs cours fin 2025. L'effet de l'IA sur les failles est venu en cours d'année."],
+    ["Dell", 178, "À moitié", "Son groupe montait déjà, mais elle était loin de son plus haut."], ["Sandisk", 177, "Oui", "Très agitée, au plus haut, dans un groupe qui montait ensemble : les fabricants de mémoire. Elle a même pris 884 % jusqu'en juin, avant de reperdre 68 %."],
+    ["Micron, Seagate", 131, "Oui", "Le même groupe et le même profil que Sandisk."], ["Valero, Marathon", 130, "Non", "Des raffineurs plutôt calmes, sans rien de particulier fin 2025."]];
+  ouvrir((c) => {
+    c.append(el("h3", "", "Les hausses de 2026"), el("p", "texte", "17 des 878 plus grandes sociétés américaines ont doublé en 2026, une sur cinquante. Voici ce qui se voyait au 1er janvier. Hausses en dollars."));
+    for (const [nom, x, rep, dit] of L) { const r = el("div", "savoir"), h = el("span", "titre"); h.append(el("span", "", nom), el("span", "hausse", `+${x} %`)); r.append(h, el("span", "dit", `${rep}. ${dit}`)); c.append(r); }
+    c.append(el("h4", "", "Ce que j'en ai tiré"), el("p", "texte", "J'ai rejoué chaque début d'année depuis 2019 sur les grandes sociétés américaines, européennes et japonaises. Deux profils ressortent : l'élan et la grande chute. Ils doublent cinq à sept fois plus souvent que les autres, mais perdent aussi gros plus souvent. Le troisième, l'essai décisif, ne se mesure pas : il se guette."),
+      el("h4", "", "Les limites"), el("p", "texte", "L'année compte plus que la règle : aux États-Unis, un tiers des valeurs agitées ont doublé en 2020, presque aucune en 2021 et 2022. En refaisant la liste chaque mois, l'écart tombe à trois à cinq fois. Et les sociétés disparues manquent en Europe et au Japon."), el("p", "statut", "Des calculs sur le passé, pas des prévisions : je ne suis pas conseiller financier."));
+  });
+}
+const SECTEURS_PISTES = ["Santé", "Tech", "Énergie", "Défense", "Spatial", "Matières", "Transports", "Finance", "Conso", "Industrie", "Télécoms", "Services", "Autre"];
+function afficherPistes() {
+  const P = PISTES, I = P.innovations || [], secteurs = ["Tout", ...SECTEURS_PISTES.filter((s) => P.pistes.some((p) => p.secteur === s) || I.some((v) => v.secteurs?.includes(s)))];
+  if (!(P.version >= 3)) return $("liste-pistes").replaceChildren(el("div", "vide", "Mise à jour en cours : l'onglet revient dans quelques minutes."));
+  if (!secteurs.includes(FILTRE_PISTES)) FILTRE_PISTES = "Tout";
+  const plus = el("button", "puce plus-theme", "＋ Thème"); plus.type = "button"; plus.onclick = feuilleTheme;
+  $("filtres-pistes").replaceChildren(plus, ...secteurs.map((sct) => {
+    const b = el("button", "puce", sct); b.type = "button"; b.setAttribute("aria-pressed", sct === FILTRE_PISTES);
+    b.onclick = () => { FILTRE_PISTES = sct; afficherPistes(); }; return b;
+  }));
+  const l = P.pistes.filter((p) => FILTRE_PISTES === "Tout" || p.secteur === FILTRE_PISTES), g = (x) => l.filter((p) => p.groupe === x), z = [], b = P.bilan, seul = FILTRE_PISTES !== "Tout";
+  const chapeau = el("p", "chapeau", `La moitié des valeurs d'un thème approchent ensemble de leur plus haut d'un an, et le thème a pris dix points au marché mondial en un mois. ${b ? `Depuis ${b.depuis}, ${Math.round((100 * b.gagnants) / b.departs)} % ont ensuite battu ce marché en six mois, contre ${b.ordinaire} % un jour ordinaire. ` : ""}`);
+  const lien = el("button", "", "Comment ça marche ›"); lien.type = "button"; lien.onclick = feuilleMethode; chapeau.append(lien);
+  const departs = g("depart"), proches = g("proche"), partis = g("parti"), bougent = g("bouge"), faits = g("fait"), calmes = g("calme");
+  z.push(...blocInnovations(I.filter((v) => !seul || v.secteurs?.includes(FILTRE_PISTES)), seul));
+  if (l.length || !seul) z.push(el("h2", "", "En train de démarrer"), chapeau);
+  if (seul && !l.length) { /* secteur sans thème surveillé : ses innovations suffisent */ }
+  else if (departs.length) z.push(...departs.map(rangeeTheme));
+  else z.push(el("div", "vide", P.mesures < P.pistes.length * 0.9 ? `Mesure en cours : ${P.mesures} thèmes sur ${P.pistes.length}.` : `Aucun thème${seul ? " de ce secteur" : ""} ne démarre en ce moment. Réflexe te prévient le jour où ça arrive.`));
+  const S = P.suivi, D = (S?.departs || []).filter((x) => x.franc);
+  if (D.length && (l.length || !seul)) { const k = D.filter((x) => x.theme > x.monde).length, x = el("button", "lien-ligne", `Ces douze derniers mois : ${pluriel(D.length, "départ")}, dont ${k} devant le marché ›`); x.type = "button"; x.onclick = feuilleSuivi; z.push(x); }
+  if (proches.length) z.push(el("h2", "", "Les plus proches d'un départ"), el("p", "chapeau", `Classés selon la hausse qui manque encore.${b?.zones?.[0]?.part != null ? ` À moins de ${b.zones[0].max} %, un départ a suivi dans le mois ${surCent(b.zones[0].part)}.` : ""}`), listeCourte(proches, rangeeTheme, 4));
+  if (partis.length) z.push(el("h2", "", "Déjà partis"), el("p", "chapeau", "Le mouvement a plus d'un mois, ou il est parti sans élan. L'avantage se joue surtout au début."), ...partis.map(rangeeTheme));
+  if (P.candidates && !seul) z.push(el("h2", "", P.candidates.nom), el("p", "chapeau", "Trois profils ont donné les plus fortes hausses du passé. Liste figée fin 2026, suivie sans rien y changer, pertes comprises."), ...P.candidates.groupes.map((g) => rangeeProfil(P.candidates, g)));
+  // Repliés : ce qui bouge sans rien annoncer, dit avec les chiffres
+  const plie = (liste, titre, dit, ouvert) => { if (!liste.length) return; const d = el("details", "calmes"); d.open = seul && ouvert; d.append(el("summary", "", titre)); if (dit) d.append(el("p", "chapeau", dit)); d.append(...liste.map(rangeeTheme)); z.push(d); };
+  const rien = !departs.length && !proches.length && !partis.length, B = b?.bonds;
+  plie(bougent, pluriel(bougent.length, "thème en forte hausse, loin de son plus haut", "thèmes en forte hausse, loin de leur plus haut"), B?.departs >= 20 ? `Ça n'annonce rien : depuis ${b.depuis}, ${B.gagnants} cas sur ${B.departs} ont ensuite battu le marché mondial, comme un jour ordinaire, et ${B.pertes} ont perdu 20 % ou plus.` : null, rien);
+  plie(faits, pluriel(faits.length, "événement sans réaction des valeurs", "événements sans réaction des valeurs"), null, rien && !bougent.length);
+  const attente = calmes.filter((p) => p.n == null).length;
+  plie(calmes, attente ? `${pluriel(calmes.length, "thème")}, dont ${attente} pas encore ${attente > 1 ? "mesurés" : "mesuré"}` : pluriel(calmes.length, "thème calme", "thèmes calmes"), null, rien && !bougent.length && !faits.length);
+  if (FILTRE_PISTES === "Tout" || FILTRE_PISTES === "Santé") {
+    // Dans la vue d'ensemble, seuls les remèdes qui comptent pour leur laboratoire ou pour toi
+    const n = FILTRE_PISTES === "Santé" ? 8 : 3, remedes = (P.remedes || []).filter((x) => FILTRE_PISTES === "Santé" || x.enjeu !== "faible" || x.detenue);
+    if (P.essais?.length) z.push(el("h2", "", "Résultats d'essais attendus"), el("p", "chapeau", "Dernière étape avant une demande d'autorisation ; le résultat sort dans les semaines ou les mois qui suivent la date. Les petits laboratoires d'abord : leur cours peut alors doubler ou s'effondrer."), listeCourte(P.essais, rangeeEssai, n));
+    if (remedes.length) z.push(el("h2", "", "Nouveaux remèdes autorisés"), el("p", "chapeau", "Souvent déjà dans le cours : depuis 2019, le mois qui suit, 6 petits laboratoires sur 10 ont fait moins bien que le marché. À droite, l'évolution depuis l'autorisation."), listeCourte(remedes, rangeeRemede, n));
+  }
+  z.push(el("p", "statut", "▲ fait favorable aux ventes du thème, ▼ défavorable. Des pistes à étudier, pas des conseils : je ne suis pas conseiller financier."));
+  $("liste-pistes").replaceChildren(...z);
+}
+/** Ce que les pistes ont donné après coup, perdantes comprises. */
+function feuilleSuivi() {
+  const S = PISTES?.suivi; if (!S) return;
+  const rang = (x) => {
+    const r = el("button", "rangee"), m = el("span", "milieu"), d = el("span", "droite"), devant = x.theme > x.monde; r.type = "button"; r.onclick = () => puis(feuilleSuivi, () => ouvrirPiste(x.id, x.nom));
+    m.append(el("span", "nom", x.nom), el("span", "sous", `${jourCourt(x.jour, true)} · marché mondial ${signe(x.monde)} %`)); d.append(el("span", classe(x.theme), `${signe(x.theme)} %`), el("small", "", `${devant ? "devant" : "derrière"}${x.juge ? "" : ", en cours"}`)); r.append(m, d); return r;
+  };
+  ouvrir((c) => {
+    const D = S.departs.filter((x) => x.franc), A = S.departs.filter((x) => !x.franc), j = D.filter((x) => x.juge), e = D.filter((x) => !x.juge), dev = (l) => l.filter((x) => x.theme > x.monde).length, V = S.surveiller;
+    c.append(el("h3", "", "Ce qu'ont donné mes pistes"), el("h4", "", "Départs des douze derniers mois"),
+      el("p", "chapeau", [j.length ? `Jugés après six mois : ${dev(j)} sur ${j.length} devant le marché mondial.` : null, e.length ? `En cours : ${dev(e)} sur ${e.length} devant.` : null].filter(Boolean).join(" ") || "Aucun départ en douze mois."), listeCourte(D, rang, 8),
+      el("h4", "", "Thèmes proches d'un départ"));
+    if (V.mois) c.append(el("p", "chapeau", `Un mois ou plus après : ${V.devant} sur ${V.mois} devant le marché mondial.`), listeCourte(V.liste, rang, 6));
+    else c.append(el("p", "chapeau", V.n ? `${pluriel(V.n, "thème noté", "thèmes notés")} depuis le ${date(V.depuis).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}. Premier bilan un mois après, puis suivi pendant six mois.` : "Rien de noté pour l'instant."));
+    if (A.length) c.append(el("h4", "", "Départs sans élan"), el("p", "chapeau", `Écartés par la règle, montrés pour comparer : ${dev(A)} sur ${A.length} devant le marché mondial.`), listeCourte(A, rang, 3));
+    c.append(el("p", "statut", "Les départs d'avant janvier 2027 sont recalculés sur les vraies clôtures : l'appli ne les annonçait pas encore. Je ne suis pas conseiller financier."));
+  });
+}
+/** Ce que vaut le signal, chiffres à l'appui, et ce qui a été écarté. */
+function feuilleMethode() {
+  const b = PISTES?.bilan, sur = (x) => `${x.gagnants} sur ${x.departs}`;
+  ouvrir((c) => {
+    c.append(el("h3", "", "Comment je repère une piste"), el("p", "texte", "Un thème démarre quand deux choses arrivent ensemble : la moitié au moins de ses sociétés spécialisées approchent de leur plus haut d'un an, après deux mois sans cela, et le thème a pris dix points au marché mondial en un mois. Une valeur seule peut monter pour ses propres raisons ; quand elles montent à plusieurs, c'est le thème."));
+    if (b) {
+      const d = el("div", "duel"), bloc = (x, t) => { const y = el("div"); y.append(el("b", "", x), el("span", "", t)); d.append(y); };
+      bloc(`${Math.round((100 * b.gagnants) / b.departs)} %`, `des départs ont battu le marché mondial en six mois (${sur(b)} depuis ${b.depuis})`);
+      bloc(`${b.ordinaire} %`, "un jour ordinaire, pour les mêmes thèmes");
+      const A = (b.annees || []).map((x) => ({ an: x.an, pc: Math.round((100 * x.gagnants) / x.departs) })).sort((x, y) => x.pc - y.pc);
+      c.append(d, el("p", "texte", `${b.departs - b.gagnants} départs ont donc fait moins bien que le marché, et ${b.pertes} ont perdu 20 % ou plus.${A.length > 2 ? ` La réussite varie d'une année à l'autre : ${A.at(-1).pc} % en ${A.at(-1).an}, ${A[0].pc} % en ${A[0].an}.` : ""}`));
+      const l = el("button", "lien-ligne", "Ce qu'ont donné mes pistes ›"); l.type = "button"; l.onclick = () => puis(feuilleMethode, feuilleSuivi); if (PISTES.suivi) c.append(l);
+      if (b.zones?.some((x) => x.part != null)) {
+        const t = el("div", "echelle"); b.zones.forEach((x, i) => { if (x.part == null) return; const r = el("div", "rangee"), m = el("span", "milieu"); m.append(el("span", "nom", i ? `${b.zones[i - 1].max} à ${x.max} %` : `moins de ${x.max} %`)); r.append(m, el("b", "", `${x.part} fois sur 100`)); t.append(r); });
+        c.append(el("h4", "", "Avant le départ"), el("p", "texte", "La hausse qui manque encore à la société décisive dit s'il est proche. Selon elle, un départ a suivi dans le mois :"), t);
+        if (b.tot?.departs >= 20) c.append(el("p", "texte", `À moins de 5 %, quand le thème a déjà pris ses dix points, ${sur(b.tot)} ont battu le marché en six mois. Réflexe te prévient dès ce moment.`));
+      }
+      if (b.ages?.[2] != null) c.append(el("h4", "", "Tout se joue au début"), el("p", "texte", `Un thème parti depuis moins d'un mois a battu le marché dans les six mois ${b.ages[0]} fois sur 100. Entre un et trois mois : ${b.ages[1]}. Au-delà : ${b.ages[2]}.`));
+      c.append(el("h4", "", "Ce que j'ai écarté"), el("p", "texte", `${b.sans?.departs >= 10 ? `Un départ sans élan : ${sur(b.sans)}, pas mieux qu'un jour ordinaire. ` : ""}${b.bonds?.departs >= 20 ? `Un thème qui bondit loin de son plus haut, même après une grande nouvelle : ${sur(b.bonds)}, et ${b.bonds.pertes} pertes de 20 % ou plus. ` : ""}Les lectures Wikipédia : 50 % contre 49 %.`));
+    }
+    c.append(el("h4", "", "Les limites"), el("p", "texte", "Les sociétés sont celles d'aujourd'hui, celles qui ont disparu manquent, et j'ai essayé plusieurs signaux avant de garder ceux-ci : l'avantage réel est sans doute plus faible. Les faits aident à comprendre, ils n'annoncent pas une hausse."),
+      el("p", "statut", "Des pistes à étudier, pas des conseils : je ne suis pas conseiller financier."));
+  });
+}
+function lienFait(fait, date, url) {
+  const r = el(url ? "a" : "div", "rangee actu"); if (url) { r.href = url; r.target = "_blank"; r.rel = "noopener"; }
+  const m = el("span", "milieu"); m.append(typeof fait === "string" ? el("span", "nom", fait) : fait, el("span", "sous", date)); r.append(m); return r;
+}
+function boutonSuivre(isin, nom, suivie) {
+  const b = el("button", "suivre", suivie ? "Suivie ✓" : "Suivre ＋"); b.type = "button"; b.disabled = !!suivie;
+  b.onclick = async () => { b.disabled = true; try { await appel("reflexe-appli", { action: "suivre", isin, nom }); b.textContent = "Suivie ✓"; toast(`${nom} : suivie sur l'accueil`); charger(); } catch (x) { b.disabled = false; toast(x.message); } };
+  return b;
+}
+async function ouvrirPiste(id, nom) {
+  ouvrir((c) => { c.append(el("h3", "", nom || "Piste")); ZONE_PISTE = el("div"); ZONE_PISTE.append(el("div", "vide", "Chargement…")); c.append(ZONE_PISTE); });
+  $("feuille").classList.add("haute");
+  const zone = ZONE_PISTE, pret = performance.now() + 360; clearTimeout(pisteT);            // la feuille monte d'abord, le contenu ensuite : aucune saccade
+  const tour = async (n) => {
+    let p; try { p = await appel("reflexe-appli", { action: "piste", id }); } catch (x) { if (ZONE_PISTE === zone && !zone.dataset.sig) zone.replaceChildren(el("div", "vide", x.message)); return; }
+    if (performance.now() < pret) await pause(pret - performance.now());
+    if (ZONE_PISTE !== zone) return;
+    const sig = JSON.stringify([p.fiche_cree, p.en_cours, p.societes, p.faits, p.panier?.jour]);
+    if (zone.dataset.sig !== sig) { zone.dataset.sig = sig; rendrePiste(zone, p); }
+    if (p.en_cours && n < 30) pisteT = setTimeout(() => { if (ZONE_PISTE === zone) tour(n + 1); }, 6000);
+  };
+  tour(0);
+}
+const ETATS = { depart: "En train de démarrer", proche: "Proche d'un départ", parti: "Déjà parti", bouge: "En forte hausse, loin du plus haut", fait: "Un événement, sans réaction", calme: "Calme" };
+const quandFait = (j) => (j.length === 7 ? date(j + "-15").toLocaleDateString("fr-FR", { month: "long", year: "numeric" }) : jourCourt(j, j.slice(0, 4) !== String(new Date().getFullYear())));
+function rendrePiste(zone, p) {
+  const f = p.fiche, m = p.panier, z = [el("span", `etat ${p.groupe}`, ETATS[p.groupe] || p.secteur)];
+  if (p.clair) z.push(el("p", "texte", p.clair));
+  // Ce qui se passe : la fiche écrite par Claude, puis les faits qu'elle cite et ceux arrivés depuis
+  z.push(el("h4", "", "Ce qui se passe"));
+  if (f?.resume) z.push(el("p", "texte", f.resume));
+  if (p.en_cours) { const l = el("p", "texte"); l.append(el("span", "attente"), f ? "Mise à jour en cours…" : "Claude cherche ce qui se passe et l'explique. Une minute environ."); z.push(l); }
+  const ecrite = f ? new Date(p.fiche_cree * 1000).toLocaleDateString("fr-CA") : "", cites = (f?.signaux || []).map((x) => ({ fait: x.fait, jour: x.date, lien: x.url, source: x.source, sens: (p.faits || []).find((y) => y.lien === x.url)?.sens }));
+  const vus = new Set(cites.map((x) => x.lien)), faits = [...(p.faits || []).filter((x) => !f || (x.jour >= ecrite && !vus.has(x.lien))), ...cites].sort((a, b) => (a.jour < b.jour ? 1 : -1)).slice(0, 5);
+  z.push(...faits.map((x) => lienFait(avecSens(el("span", "nom"), x.sens, x.fait), [jourCourt(x.jour, x.jour.slice(0, 4) !== String(new Date().getFullYear())), x.source && x.medias > 1 ? `${x.source} et ${pluriel(x.medias - 1, "autre média", "autres médias")}` : x.source].filter(Boolean).join(" · "), x.lien)));
+  if (!f && !p.en_cours && !faits.length) z.push(el("p", "chapeau", p.ia ? "Aucun fait marquant ces 30 derniers jours." : "Les faits demandent la clé Claude."));
+  // Ce que font les valeurs : combien sont au plus haut, et le parcours du thème face au marché
+  if (m) {
+    z.push(el("h4", "", "Ce que font les valeurs"));
+    if (m.n >= 3) z.push(jauge(m.hauts, m.n, "grande"));
+    const zone1 = m.manque == null ? null : PISTES?.bilan?.zones?.find((x) => m.manque <= x.max);
+    z.push(el("p", "texte", `${p.phrase}.${p.dit ? ` ${p.dit} pour un départ${zone1?.part != null ? ` : à cette distance, il a suivi dans le mois ${surCent(zone1.part)}` : ""}.` : ""}${m.perf_1m != null ? ` En un mois : ${signe(m.perf_1m)} %${m.monde_1m != null ? `, marché mondial ${signe(m.monde_1m)} %` : ""}.` : ""}${p.groupe === "bouge" ? " Une telle hausse loin du plus haut n'annonce rien à elle seule." : m.depart && p.franc === false ? " Parti sans avoir pris dix points au marché : ces départs-là ne valent pas mieux qu'un jour ordinaire." : ""}`));
+    if (m.indice?.length > 20) {
+      const y = m.indice.map((v) => (v / m.indice[0]) * 100), w = m.monde?.length === y.length ? m.monde : null, der = y.length - 1, k = m.depart ? m.dates.indexOf(m.depart) : -1, dit = (i) => `Thème ${signe(y[i] - 100)} %${w ? `, marché mondial ${signe(w[i] - 100)} %` : ""}`;
+      z.push(courbe({ series: [{ valeurs: y, couleur: COULEUR.bleu }, ...(w ? [{ valeurs: w, couleur: COULEUR.gris }] : [])], haut: 130, repere: 100, log: Math.max(...y) > 250, nom: "Évolution moyenne des valeurs du thème et du marché mondial sur un an",
+        faits: k > 0 ? [{ i: k, sens: 1, texte: "départ" }] : [], lire: (i) => [el("b", "", dit(i)), ` · ${jourCourt(m.dates[i], true)}`], repos: `${y.length > 240 ? "En un an : t" : "T"}hème ${signe(y[der] - 100)} %${w ? `, marché mondial ${signe(w[der] - 100)} %` : ""}`, bords: [jourCourt(m.dates[0], true), jourCourt(m.dates[der], true)] }));
+      const lg = el("div", "legende"); for (const [t, c] of [["Thème", COULEUR.bleu], ...(w ? [["Marché mondial", COULEUR.gris]] : [])]) { const x = el("span"), i = el("i"); i.style.background = c; x.append(i, t); lg.append(x); } z.push(lg);
+    }
+  }
+  if (p.societes?.length) z.push(el("h4", "", "Les spécialistes"), el("p", "chapeau", "Évolution en un mois. Point vert : près de son plus haut d'un an."), ...p.societes.map((x, i) => { const r = p.groupe === "proche" && m?.reste?.find((y) => y.i === i); return rangeeSociete(x, `${majuscule(x.role || x.isin)}${r ? ` · il manque ${r.manque < 1 ? "moins de 1" : nombre(r.manque, 0)} %` : ""}`, x.perf_1m, x); }));
+  if (p.lignes?.length) z.push(el("h4", "", "Tes lignes concernées"), el("p", "chapeau", "Montrées à part : elles ne comptent pas dans la mesure du thème."), ...p.lignes.map((x) => rangeeSociete(x, majuscule(x.role || x.isin), x.perf_1m, x)));
+  // Les départs passés du thème : ce que le signal a donné ici, perdants compris
+  if (m?.passes?.length) {
+    const g = m.passes.filter((x) => x.theme > x.monde).length, liste = [...m.passes].reverse();
+    z.push(el("h4", "", "Ses départs passés"), el("p", "chapeau", `Évolution dans les six mois qui ont suivi : ${g} sur ${m.passes.length} ${g > 1 ? "ont" : "a"} battu le marché mondial.`), listeCourte(liste, (x) => {
+      const r = el("div", "rangee"), a = el("span", "milieu"), d = el("span", "droite"); a.append(el("span", "nom", jourCourt(x.jour, true)), el("span", "sous", `marché mondial ${signe(x.monde)} %`)); d.append(el("span", classe(x.theme), `${signe(x.theme)} %`), el("small", "", x.theme > x.monde ? "mieux" : "moins bien")); if (x.avance != null && x.avance < 10) a.lastChild.append(" · sans élan"); r.append(a, d); return r;
+    }, 3));
+  }
+  if (f?.suite?.length || p.essais?.length) z.push(el("h4", "", "Et ensuite ?"), ...(f?.suite || []).map((x) => lienFait(x.quoi, quandFait(x.date), null)), ...(p.essais || []).map(rangeeEssai));
+  if (f?.contre) z.push(el("h4", "", "Ce qui peut clocher"), el("p", "texte", f.contre));
+  if (p.grands?.length) z.push(el("h4", "", "Grands groupes concernés"), el("p", "chapeau", "Ce thème n'est qu'une partie de leur activité."), ...p.grands.map((x) => rangeeSociete(x, majuscule(x.role || x.isin), x.perf_1m, x)));
+  if (p.articles?.length) { const d = el("details", "calmes"); d.append(el("summary", "", "Articles de la semaine"), ...p.articles.map((x) => lienFait(x.titre, [x.source, heure(x.publie)].filter(Boolean).join(" · "), x.lien))); z.push(d); }
+  const b = el("button", "lien", "Ne plus suivre ce thème"); b.type = "button"; b.style.width = "100%";
+  b.onclick = async () => { b.disabled = true; try { await appel("reflexe-appli", { action: "piste_retirer", id: p.id }); fermer(); toast("Thème retiré"); chargerPistes(); } catch (x) { b.disabled = false; toast(x.message); } };
+  z.push(el("p", "statut", `${f ? `Expliqué par Claude le ${new Date(p.fiche_cree * 1000).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}. ` : ""}${(p.faits || []).some((x) => x.sens) ? "▲ fait favorable aux ventes du thème, ▼ défavorable. " : ""}Une piste à étudier, pas un conseil : je ne suis pas conseiller financier.`), b);
+  zone.replaceChildren(...z);
+}
+function ouvrirRemede(x) {
+  ouvrir((c) => {
+    c.append(el("h3", "", x.marque), el("div", "sous-titre", `${majuscule(x.maladie)} · ${x.molecule}`));
+    const res = el("div", "resume"); res.append(el("p", "", x.resume), el("small", "", `Autorisé aux États-Unis le ${jourCourt(x.autorise, true)}`)); c.append(res);
+    if (x.societe) c.append(el("h4", "", "Laboratoire"), rangeeSociete(x.societe, "Évolution depuis l'autorisation", x.societe.perf, { detenue: x.detenue, suivie: estSuivie(x.societe.isin) }, 1));
+    const a = el("a", "lien", "Dossier officiel (en anglais) ›"); a.href = x.lien; a.target = "_blank"; a.rel = "noopener"; c.append(a, el("p", "statut", "Une information, pas un conseil médical ni d'investissement."));
+  });
+}
+function ouvrirEssai(x) {
+  ouvrir((c) => {
+    c.append(el("h3", "", majuscule(x.produit)), el("div", "sous-titre", [majuscule(x.maladie), `${nombre(x.patients, 0)} patients`].filter(Boolean).join(" · ")));
+    const quand = x.jour_connu ? `le ${date(x.fin).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}` : `en ${date(x.fin).toLocaleDateString("fr-FR", { month: "long", year: "numeric" })}`;
+    const res = el("div", "resume"); res.append(el("p", "", `Essai de phase 3, la dernière avant une demande d'autorisation. Dernière mesure prévue ${quand}.`), el("small", "", "Les résultats sortent en général quelques semaines ou mois après.")); c.append(res);
+    if (x.societe) c.append(el("h4", "", "Laboratoire"), rangeeSociete(x.societe, "Un résultat d'essai peut faire bouger fort le cours", null, { detenue: x.detenue, suivie: estSuivie(x.societe.isin) }));
+    const a = el("a", "lien", "Fiche officielle (en anglais) ›"); a.href = `https://clinicaltrials.gov/study/${x.nct}`; a.target = "_blank"; a.rel = "noopener"; c.append(a, el("p", "statut", "Une information, pas un conseil médical ni d'investissement."));
+  });
+}
+function feuilleTheme() {
+  ouvrir((c) => {
+    c.append(el("h3", "", "Surveiller un thème"), el("div", "sous-titre", "En quelques mots : « taxis volants », « dessalement de l'eau », « traitement de la calvitie »…"));
+    const f = el("form"), ch = el("div", "champ"), i = el("input"), b = el("button", "pilule", "Surveiller"); f.autocomplete = "off"; ch.append(el("label", "", "Thème"), i);
+    b.type = "submit"; b.style.width = "100%"; b.style.justifyContent = "center"; f.append(ch, b);
+    f.onsubmit = async (ev) => { ev.preventDefault(); b.disabled = true; b.textContent = "Claude prépare la mesure…";
+      try { const x = await appel("reflexe-appli", { action: "piste_ajouter", nom: i.value.trim() }); await chargerPistes(); ouvrirPiste(x.id, PISTES?.pistes.find((p) => p.id === x.id)?.nom); }
+      catch (x) { toast(x.message); b.disabled = false; b.textContent = "Surveiller"; } };
+    c.append(f); setTimeout(() => i.focus(), 350);
+  });
+}
+
+// ── onglet Risques ──
+let RISQUES = null;
+async function chargerRisques() {
+  if (!RISQUES) $("contenu-risques").replaceChildren(el("div", "vide", "Calcul en cours…"));
+  try { RISQUES = await appel("reflexe-appli", { action: "risques" }); afficherRisques(); }
+  catch (x) { if (!RISQUES) $("contenu-risques").replaceChildren(el("div", "vide", x.message)); else toast(x.message); }
+}
+const plage = (x) => `du ${jourCourt(x.du, x.du.slice(0, 4) !== x.au.slice(0, 4))} au ${jourCourt(x.au)}`;
+function barre(part, genre = "") { const b = el("div", `barre-h ${genre}`), s = el("span"); s.style.width = `${Math.max(1, Math.min(100, part))}%`; b.append(s); return b; }
+function afficherRisques() {
+  const R = RISQUES, z = [], parIsin = Object.fromEntries(R.lignes.map((l) => [l.isin, l])), E = R.ensemble, un = (x) => Number(x).toLocaleString("fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).replace("-", "−");
+  if (!R.total) return $("contenu-risques").replaceChildren(el("div", "vide", "Synchronise Trade Republic pour voir tes risques ici."));
+  const ouvrirLigne = (l) => ouvrirValeur((ETAT?.positions || []).find((p) => p.isin === l.isin) || l);
+  // Le détail est replié ; la carte du haut dit l'essentiel et y mène
+  const plis = {}, pli = (cle, titre, ...dedans) => { const d = el("details", "calmes"); d.append(el("summary", "", titre), ...dedans); plis[cle] = d; z.push(d); };
+  const montee = (isin) => (R.montees?.en_cours || []).find((x) => x.isin === isin), gros = R.themes.filter((t) => t.poids >= 0.5), chauds = (R.surchauffe || []).map((i) => parIsin[i]).filter(Boolean), bref = el("div", "carte");
+  const dire = (cle, titre, valeur, genre, texte) => { const b = el("button", "savoir"), h = el("span", "titre"); b.type = "button"; h.append(el("span", "", titre), el("span", genre, valeur)); b.append(h, el("span", "dit", texte)); b.onclick = () => { const d = plis[cle]; if (!d) return; if ("open" in d) d.open = true; d.scrollIntoView({ behavior: "smooth", block: "start" }); }; bref.append(b); };
+  const pire = R.scenarios?.[0], suite = R.agenda?.[0];
+  if (pire) dire("scenarios", "Ton plus gros risque", `${signe(pire.eur)} €`, "baisse", `${pire.theme}, si ses valeurs refaisaient leur pire baisse de l'année (${nombre(pire.pct, 0)} %).`);
+  if (gros[0] && !(R.non_classees > R.lignes.length / 2)) dire("themes", "Ta plus grosse part", `${un(gros[0].poids)} %`, "", `${gros[0].theme}. Tes 5 plus grosses lignes font ${un(R.top5)} % du total.`);
+  if (chauds.length) { const T = R.montees?.mesure?.cas, h = chauds.map((x) => T?.[montee(x.isin)?.cas]?.hausse).filter((x) => x != null), a = Math.min(...h), b = Math.max(...h);
+    dire("chauffe", "En surchauffe", pluriel(chauds.length, "valeur"), "", `${chauds.slice(0, 3).map((x) => x.nom).join(", ")}${chauds.length > 3 ? "…" : ""}. ${h.length ? `Dans des cas comparables, ${a === b ? a : `${a} à ${b}`} sur 100 étaient plus hautes six mois après.` : "Leur cours a monté très vite."}`); }
+  if (suite) dire("agenda", "Prochain rendez-vous", dansJours(suite.jour), "", `${suite.nom} publie ses résultats ${suite.confirme ? `le ${jourLong(suite.jour)}` : `vers le ${jourCourt(suite.jour)}`}.`);
+  if (bref.children.length) z.push(el("h2", "", "En bref"), bref);
+  if (R.scenarios?.length) {
+    const s = R.scenarios, max = Math.abs(s[0].eur);
+    z.push(plis.scenarios = el("h2", "", "Si un thème rechutait"), el("p", "chapeau", "Ta perte si chaque thème refaisait sa pire baisse des 12 derniers mois, avec tes lignes d'aujourd'hui."), listeCourte(s, (x) => {
+      const r = el("div", "rangee part"), m = el("span", "milieu"); m.append(el("span", "nom", x.theme), el("span", "sous", `${nombre(x.pct, 0)} % ${plage(x)}`), barre((Math.abs(x.eur) / max) * 100, "perte"));
+      const d = el("span", "droite"); d.append(el("span", "baisse", `${signe(x.eur)} €`), el("small", "", `${un((x.eur / R.total) * 100)} % du total`)); r.append(m, d); return r;
+    }, 3));
+    if (E?.pire_baisse) z.push(el("p", "statut", `Tout ton portefeuille ensemble : ${un(E.pire_baisse.pct)} % ${plage(E.pire_baisse)}, soit ${signe(E.pire_baisse.eur)} € aujourd'hui.`));
+  } else z.push(el("div", "vide", "Les scénarios de perte arrivent dès que les cours d'un an de tes lignes sont lus (quelques minutes)."));
+  if (E) {
+    const der = E.valeurs.length - 1, series = [{ valeurs: E.valeurs, couleur: COULEUR.bleu }]; if (E.monde) series.push({ valeurs: E.monde, couleur: COULEUR.gris });
+    const pct = (s, i) => (s[i] / s[0] - 1) * 100;
+    z.push(el("h2", "", "Tes 3 derniers mois"), el("p", "chapeau", "Avec tes lignes d'aujourd'hui, face au marché mondial."), courbe({ series, haut: 150, nom: "Valeur du portefeuille à composition constante, comparée au marché mondial", bords: [jourCourt(E.dates[0]), jourCourt(E.dates[der])],
+      lire: (i) => [el("b", "", `Toi ${signe(pct(E.valeurs, i), 1)} %`), E.monde ? ` · monde ${signe(pct(E.monde, i), 1)} % · ${jourCourt(E.dates[i])}` : ` · ${jourCourt(E.dates[i])}`],
+      repos: `Toi ${signe(E.perf, 1)} %${E.perf_monde != null ? `, marché mondial ${signe(E.perf_monde, 1)} %` : ""}` }));
+    if (E.monde) { const l = el("div", "legende"); for (const [n, c] of [["Toi", COULEUR.bleu], ["Marché mondial", COULEUR.gris]]) { const x = el("span"), i = el("i"); i.style.background = c; x.append(i, n); l.append(x); } z.push(l); }
+    const g = el("div", "tuiles"), tuile = (a, v, b, c = "") => { const x = el("div"); x.append(el("span", "", a), el("b", c, v), el("span", "", b)); g.append(x); };
+    tuile("Pire journée", `${un(E.pire_jour.pct)} %`, `${signe(E.pire_jour.eur)} €\nle ${jourCourt(E.pire_jour.jour)}`, "baisse");
+    tuile("Jour moyen", `±${un(E.amplitude)} %`, `soit ±${nombre((R.total * E.amplitude) / 100, 0)} €`);
+    if (E.amplitude_monde != null) tuile("Agitation", `×${un(E.amplitude / Math.max(0.05, E.amplitude_monde))}`, "celle du marché");
+    z.push(g);
+  }
+  if (R.agenda?.length) {
+    pli("agenda", "Prochains résultats", el("p", "chapeau", "Le jour où un cours bouge souvent le plus."), listeCourte(R.agenda, (x) => {
+      const r = el("button", "rangee"), m = el("span", "milieu"), d = el("span", "droite"), l = parIsin[x.isin]; r.type = "button"; r.onclick = () => l && ouvrirLigne(l);
+      m.append(el("span", "nom", x.nom), el("span", "sous", x.quoi ? majuscule(x.quoi) : l ? `${un(l.poids)} % du total` : ""));
+      d.append(el("span", "", x.confirme ? majuscule(jourLong(x.jour)) : `Vers le ${jourCourt(x.jour)}`), el("small", "", x.confirme ? dansJours(x.jour) : "date estimée")); r.append(m, d); return r;
+    }, 4));
+  }
+  pli("themes", "Répartition par thème", el("p", "chapeau", R.non_classees > R.lignes.length / 2 ? "Classement des lignes en cours : reviens dans une minute." : [R.concentration, `Tes 5 plus grosses lignes font ${un(R.top5)} % du total.`].filter(Boolean).join(" ")), listeCourte(gros, (x) => {
+    const r = el("div", "rangee part"), m = el("span", "milieu"); m.append(el("span", "nom", x.theme), el("span", "sous", x.lignes.slice(0, 4).join(", ") + (x.lignes.length > 4 ? "…" : "")), barre((x.poids / gros[0].poids) * 100));
+    const d = el("span", "droite", `${un(x.poids)} %`); d.append(el("small", "", eur(x.valeur, 0))); r.append(m, d); return r;
+  }, 6));
+  const mon = (R.monnaies || []).filter((x) => x.poids >= 1);
+  if (mon.length > 1) pli("monnaies", "Monnaies", el("p", "chapeau", R.dollar?.valeur >= R.total * 0.05 ? `Si le dollar perdait 10 % face à l'euro, tes actions en dollars perdraient environ ${eur(Math.abs(R.dollar.moins10), 0)}, même sans baisser à New York.` : "La monnaie d'une action étrangère joue aussi sur son cours en euros."), listeCourte(mon, (x) => {
+    const r = el("div", "rangee part"), m = el("span", "milieu"); m.append(el("span", "nom", x.nom), barre((x.poids / mon[0].poids) * 100));
+    const d = el("span", "droite", `${un(x.poids)} %`); d.append(el("small", "", eur(x.valeur, 0))); r.append(m, d); return r;
+  }, 4));
+  const liste = (cle, titre, chapeau, isins, rendu) => {
+    const l = (isins || []).map((i) => parIsin[i]).filter(Boolean);
+    if (l.length) pli(cle, `${titre} (${l.length})`, el("p", "chapeau", chapeau), listeCourte(l, (x) => {
+      const r = el("button", "rangee"), m = el("span", "milieu"); r.type = "button"; r.onclick = () => ouvrirLigne(x);
+      m.append(el("span", "nom", x.nom), el("span", "sous", `${un(x.poids)} % du total`)); r.append(m, rendu(x)); return r;
+    }, 5));
+  };
+  if (chauds.length) pli("chauffe", `En surchauffe (${chauds.length})`, el("p", "chapeau", "Plus de 40 % pris en un mois, ou 80 % en trois. Touche une valeur : peut-elle encore monter, faut-il sortir pour revenir plus bas ?"), listeCourte(chauds, (l) => {
+    const r = el("button", "rangee"), m = el("span", "milieu"), d = el("span", "droite"), m1 = (l.perf_1m ?? 0) >= 40, M = montee(l.isin), c = M && R.montees.mesure.cas[M.cas]; r.type = "button"; r.onclick = () => (M ? ouvrirMontee(l, M, R) : ouvrirLigne(l));
+    m.append(el("span", "nom", l.nom), el("span", "sous", c ? `Plus haute dans six mois : ${c.hausse} fois sur 100` : `${un(l.poids)} % du total`)); d.append(el("span", "hausse", `${signe(m1 ? l.perf_1m : l.perf_3m)} %`), el("small", "", m1 ? "en 1 mois" : "en 3 mois")); r.append(m, d); return r;
+  }, 6));
+  liste("repli", "En fort repli", "Écart avec leur plus haut des 3 derniers mois.", R.replis, (l) => { const d = el("span", "droite"); d.append(el("span", "baisse", `${signe(l.recul)} %`)); return d; });
+  if (R.absents?.length) pli("absents", "Presque absents", el("p", "chapeau", `Moins de 1 % de ton total : ${R.absents.map((x) => x.charAt(0).toLowerCase() + x.slice(1)).join(", ")}.`));
+  const notes = [R.sans_historique?.length ? `Sans historique de cours, comptées à plat : ${R.sans_historique.join(", ")}.` : null, "Des calculs sur le passé, pas des prévisions ni des conseils : je ne suis pas conseiller financier."].filter(Boolean);
+  z.push(...notes.map((x) => el("p", "statut", x)));
+  $("contenu-risques").replaceChildren(...z);
+}
+
+const ISSUES = [["#d3382e", "−20 % ou pire"], ["#7a3b37", "un peu plus bas"], ["#2f6b41", "un peu plus haut"], ["#1c8a3c", "+20 % ou mieux"]];
+/** Une valeur en surchauffe : ce qui a suivi dans les cas comparables, ce que chaque choix a donné, et ce que coûterait l'impôt. */
+function ouvrirMontee(l, M, R) {
+  const c = R.montees.mesure.cas[M.cas], T = R.montees.mesure, euros = (pct) => eur(Math.abs(l.valeur * pct) / 100, 0);
+  ouvrir((z) => {
+    z.append(el("h3", "", l.nom), el("div", "sous-titre", `${(l.perf_1m ?? 0) >= 40 ? `${signe(l.perf_1m)} % en un mois` : `${signe(l.perf_3m)} % en trois mois`} · ${eur(l.valeur, 0)} aujourd'hui`));
+    z.append(el("h4", "", "Peut-elle encore monter ?"), el("p", "texte", M.cas === 3 ? `Oui, mais moins souvent que les autres : sa montée est déjà très avancée. Sur 100 cas comparables, ${c.hausse} étaient plus hautes six mois après.`
+      : M.cas === 0 ? `Oui, plutôt : sur 100 cas comparables, ${c.hausse} étaient plus hautes six mois après. Elle bouge moins d'un jour à l'autre que la plupart des valeurs en surchauffe.` : `Oui, une fois sur deux : sur 100 cas comparables, ${c.hausse} étaient plus hautes six mois après.`));
+    const b = el("div", "issues"), lg = el("div", "issues-legende"); b.setAttribute("role", "img"); b.setAttribute("aria-label", c.issues.map((x, i) => `${x} sur 100 : ${ISSUES[i][1]}`).join(", "));
+    c.issues.forEach((x, i) => { const y = el("span", "", String(x)); y.style.cssText = `flex:${x};background:${ISSUES[i][0]}`; b.append(y); const t = el("span"), k = el("i"); k.style.background = ISSUES[i][0]; t.append(k, el("b", "", `${x}\u00a0`), typo(ISSUES[i][1])); lg.append(t); });
+    z.append(b, lg, el("p", "texte", `En route, ${c.encore} ont encore pris 20 % à un moment. Mais ${c.chute} sont tombées de 20 % (${euros(20)} pour toi), et ${c.moitie} de moitié (${euros(50)}).`));
+    z.append(el("h4", "", "Sortir pour revenir plus bas ?"), el("p", "texte", `Le prix est revenu 20 % plus bas ${c.occasion} fois sur 100 dans les six mois. Quand il n'est pas revenu, la valeur avait pris ${c.parti} % : c'est le prix de l'attente.`));
+    const t = el("table", "choix"), tr = (x, tag = "td") => { const r = el("tr"); r.append(...x.map((y, i) => { const q = el(tag, i && tag === "td" ? classe(y) : "", typeof y === "number" ? `${signe(y)} %` : y); return q; })); t.append(r); };
+    tr(["Six mois après", "En moyenne", "Une fois sur dix, pire que"], "th"); tr(["Ne rien vendre", ...c.garder]); tr(["Vendre la moitié", ...c.alleger]); tr(["Vendre si elle perd 20 % depuis son plus haut", ...c.proteger]); tr(["Tout vendre, racheter 20 % plus bas", ...c.revenir]);
+    z.append(t, el("p", "texte", `Attendre pour racheter a rapporté moins que garder : les plus grosses hausses se font sans toi. Vendre la moitié ${c.alleger[0] >= c.revenir[0] ? `a donné ${c.alleger[0] === c.revenir[0] ? "autant en moyenne" : "plus"}, avec des pertes plus petites` : "divise les pertes par deux"}.`));
+    if (M.impot >= 1) z.append(el("p", "texte", `Avec l'impôt : sur un compte-titres, tout vendre aujourd'hui te coûterait environ ${euros(M.impot)}. Pour racheter autant d'actions, le cours devrait donc d'abord perdre ${nombre(M.impot, 0)} %.`));
+    z.append(el("p", "chapeau", `En surchauffe depuis le ${jourCourt(M.jour, M.jour.slice(0, 4) !== String(new Date().getFullYear()))} : ${signe(M.pris)} % depuis ce jour-là.${M.jeune ? " Peu d'historique : ses chiffres sont moins sûrs." : ""}`));
+    const P = R.montees.passees || []; if (P.length) z.append(el("h4", "", "Tes valeurs déjà passées par là"), el("p", "chapeau", "Six mois après le début de la surchauffe, et leur plus bas en route."), listeCourte(P, (x) => { const r = el("div", "rangee"), m = el("span", "milieu"), d = el("span", "droite"); m.append(el("span", "nom", x.nom), el("span", "sous", `${jourCourt(x.jour, true)} · au plus bas ${signe(x.bas)} %`)); d.append(el("span", classe(x.fin), `${signe(x.fin)} %`)); r.append(m, d); return r; }, 4));
+    const q = el("details", "calmes"); q.append(el("summary", "", "Comment c'est mesuré"), el("p", "texte", `${nombre(T.montees, 0)} surchauffes de ${T.societes} sociétés depuis ${T.depuis}, rangées selon leur agitation et l'avancement de la montée ; ${c.montees} ressemblent à celle-ci. Un jour ordinaire, ${T.ordinaire.hausse} valeurs sur 100 sont plus hautes six mois après et ${T.ordinaire.chute} perdent 20 % en route. Avant frais et impôt. Les sociétés disparues manquent : garder est donc un peu flatté.`)); z.append(q);
+    const a = el("button", "lien-ligne", `Voir les actualités de ${l.nom} ›`); a.type = "button"; a.onclick = () => puis(() => ouvrirMontee(l, M, R), () => ouvrirValeur((ETAT?.positions || []).find((p) => p.isin === l.isin) || l));
+    z.append(a, el("p", "statut", "Ce qui s'est passé dans des cas comparables, pas une prévision ni un conseil : je ne suis pas conseiller financier."));
+  });
+}
+
+// ── onglet « Plan » : le portefeuille face au profil ──
+let PLAN = null, VUE_PLAN = "avant", reglageT = null;
+async function chargerPlan() {
+  if (!PLAN) $("contenu-plan").replaceChildren(el("div", "vide", "Calcul en cours…"));
+  try { PLAN = await appel("reflexe-appli", { action: "plan" }); afficherPlan(); }
+  catch (x) { if (!PLAN) $("contenu-plan").replaceChildren(el("div", "vide", x.message)); else toast(x.message); }
+}
+const changerPlan = async (corps) => { PLAN = await appel("reflexe-appli", { action: "profil", ...corps }); afficherPlan(); };
+/** Noms courts, pour tenir sur une ligne. */
+const COURTS = { "Défense et aéronautique": "Défense", "Quantique et cryptographie": "Quantique", "Semi-conducteurs et matériel": "Semi-conducteurs", "Intelligence artificielle": "IA", "Logiciels et internet": "Logiciels", "Énergie et électrification": "Énergie", "Or et matières premières": "Matières premières", "Consommation et loisirs": "Consommation", "Indices larges": "Fonds larges" };
+const secteurCourt = (t) => COURTS[t] || t;
+/** Un montant possible, pas mesuré : arrondi à la centaine. */
+const environ = (x) => `environ ${euros(Math.round(Math.abs(x) / 100) * 100)}`, centaine = (x) => euros(Math.floor(x / 100) * 100);
+const cent = (x, d = 1) => `${nombre(Math.abs(x), d)} %`, euros = (x) => eur(Math.abs(x), 0);
+const lignePlan = (isin) => PLAN.lignes.find((l) => l.isin === isin), secteurPlan = (t) => PLAN.secteurs.find((s) => s.theme === t);
+const reglesPlan = (genre) => PLAN.controles.filter((c) => c.cle.split(":")[0] === genre);
+/** Part vendue : « en entier », « la moitié », « soit 41 % ». */
+const partDe = (v) => { const x = v.montant / v.valeur; return x > 0.98 ? "en entier" : x > 0.47 && x < 0.54 ? "la moitié" : x > 0.32 && x < 0.35 ? "un tiers" : x > 0.23 && x < 0.27 ? "un quart" : `soit ${nombre(x * 100, 0)} %`; };
+/** Argent neuf étalé : un an, trois ans ou cinq ans selon ce qu'il pèse face au portefeuille. */
+const rythme = (x) => { const [n, dit] = x <= PLAN.total * 0.25 ? [12, "un an"] : x <= PLAN.total * 0.75 ? [36, "trois ans"] : [60, "cinq ans"]; return `${euros(Math.ceil(x / n / 10) * 10)} par mois pendant ${dit}`; };
+/** Ce qu'un achat ferait aux secousses du portefeuille. */
+const pousseDe = (x) => (x == null ? null : x < 0.8 ? "Fait baisser ton risque" : x > 1.25 ? "Fait monter ton risque" : "Change peu ton risque");
+const NOMS_REGLES = { risque: "Risque", ligne: "Lignes", secteur: "Secteurs", paris: "Spéculatif", socle: "Fonds large" };
+/** Pourquoi le plan touche à cette ligne, dans une phrase. */
+const raisonDe = (cle) => { const g = cle.split(":")[0], c = PLAN.controles.find((x) => x.cle === cle), pour = c ? `${cent(c.valeur)} de ton argent, pour ${cent(c.limite)} au plus` : "plus que ta limite"; return g === "socle" ? "pour financer ton fonds large" : g === "risque" ? "car ton risque dépasse ta limite" : g === "ligne" ? `car elle pèse ${pour}` : g === "secteur" ? `car ce secteur pèse ${pour}` : `car tes paris spéculatifs pèsent ${pour}`; };
+const motifDe = (cle) => { const g = cle.split(":")[0], c = PLAN.controles.find((x) => x.cle === cle || x.cle.startsWith(`${cle}:`)), R = PLAN.regles;
+  return !c ? NOMS_REGLES[g] : g === "risque" ? `Risque : perte possible de ${cent(c.valeur, 0)}, ${cent(c.limite, 0)} au plus` : g === "ligne" ? `Plus de ${R.ligne} % sur une seule ligne` : g === "socle" ? "Pour ton fonds large" : `${secteurCourt(c.nom) || "Paris spéculatifs"} : ${cent(c.valeur)} de ton argent, ${cent(c.limite)} au plus`; };
+
+function afficherPlan() {
+  const P = PLAN, z = [], R = P.regles;
+  if (!P.total) return $("contenu-plan").replaceChildren(el("div", "vide", "Synchronise Trade Republic pour comparer tes lignes à ton profil."));
+  const profil = el("div", "carte profil"), h = el("div", "titre"), trop = R && P.etat.baisse < R.baisse - 0.05, n = el("div", "niveaux");
+  h.append(el("span", "", R ? `Profil ${R.nom.toLowerCase()}` : "Ton risque")); if (R) { const b = el("button", "", "Modifier"); b.type = "button"; b.onclick = () => questionner(); h.append(b); }
+  n.setAttribute("role", "img"); n.setAttribute("aria-label", `Risque ${P.etat.niveau} sur 7${R ? `, limite ${R.niveau} sur 7` : ""}`);
+  for (let i = 1; i <= 7; i++) n.append(el("i", `${i === P.etat.niveau ? `toi ${trop ? "trop" : ""}` : R && i > R.niveau ? "hors" : ""}`, String(i)));
+  profil.append(h, n, el("p", "", `Dans une très mauvaise année, tu pourrais perdre ${environ(P.etat.baisse_eur)}, soit ${cent(P.etat.baisse, 0)}.${R ? trop ? ` C'est plus que ta limite de ${cent(R.baisse, 0)}.` : ` C'est dans ta limite de ${cent(R.baisse, 0)}.` : ""}`),
+    el("p", "", `L'échelle de risque des fonds, de 1 à 7. Un fonds monde est à ${P.monde.niveau}.`));
+  if (!R) {
+    const b = el("button", "pilule", "Répondre aux six questions"); b.type = "button"; b.style.cssText = "width:100%;justify-content:center;margin-top:12px"; b.onclick = () => questionner();
+    z.push(el("h2", "", "Ton profil d'abord"), el("p", "chapeau", "Six questions, une minute. Tes réponses fixent tes règles : le risque que tu acceptes, la taille d'une ligne, la place de chaque secteur. Le plan te dit alors quoi alléger et où entrer."), b, el("h2", "", "Où tu en es"), profil, ...equilibre());
+    return $("contenu-plan").replaceChildren(...z);
+  }
+  z.push(profil);
+  // Tes règles : une pastille chacune, le détail et le réglage au toucher
+  const genres = Object.keys(NOMS_REGLES), non = genres.filter((g) => reglesPlan(g).some((c) => !c.ok)), pastilles = el("div", "regles"), tr = el("h2", "", "Tes règles"); tr.append(el("span", non.length ? "baisse" : "hausse", non.length ? `${non.length} sur 5 à corriger` : "Toutes respectées")); tr.lastChild.style.fontSize = "14px";
+  for (const g of genres) { const c = reglesPlan(g).filter((x) => !x.ok), b = el("button", `regle ${c.length ? "non" : ""}`, !c.length ? NOMS_REGLES[g] : g === "ligne" ? `${pluriel(c.length, "ligne")} trop ${c.length > 1 ? "lourdes" : "lourde"}` : g === "secteur" ? `${pluriel(c.length, "secteur")} trop ${c.length > 1 ? "lourds" : "lourd"}` : `${NOMS_REGLES[g]} ${cent(c[0].valeur, 0)}, ${g === "socle" ? "min" : "max"} ${nombre(Math.abs(c[0].limite), 0)}`); b.type = "button"; b.setAttribute("aria-label", `${NOMS_REGLES[g]} : ${c.length ? "à corriger" : "règle respectée"}`); b.onclick = () => ouvrirRegle(g); pastilles.append(b); }
+  z.push(tr, pastilles);
+  // À sortir : une rubrique par règle dépassée
+  const L = P.plan.limites, S = P.plan.socle, ta = el("h2", "", "À sortir"); if (L.ventes.length) ta.append(el("span", "", euros(L.achat)));
+  z.push(ta);
+  if (L.ventes.length) {
+    if (L.achat > P.total / 2) z.push(el("p", "chapeau", "Ton portefeuille est très loin de ce profil : il faudrait en vendre plus de la moitié. Vérifie d'abord tes réponses."));
+    z.push(el("p", "chapeau", `${pluriel(L.ventes.length, "ligne")} à vendre ou à réduire pour revenir dans tes limites. Impôt estimé : ${L.impot ? euros(L.impot) : L.ventes.some((v) => v.gain > 0) ? "aucun, tes pertes effacent tes gains" : "aucun"}.`));
+    const rubrique = (v) => (v.pour.startsWith("ligne:") ? "ligne" : v.pour), ordre = ["ligne", "secteur", "paris", "risque"];
+    for (const cle of [...new Set(L.ventes.map(rubrique))].sort((a, b) => ordre.indexOf(a.split(":")[0]) - ordre.indexOf(b.split(":")[0]))) z.push(el("span", "motif", motifDe(cle)), listeCourte(L.ventes.filter((v) => rubrique(v) === cle), rangeeVente, 5));
+  } else z.push(el("div", "vide", L.reste.length ? "Tes limites sont dépassées, mais seules des lignes que tu gardes pourraient être réduites." : "Rien : aucune de tes limites n'est dépassée."));
+  if (L.ventes.length && L.reste.length) z.push(el("p", "statut", `Encore au-dessus, à cause des lignes que tu gardes : ${L.reste.map((c) => c.split(":")[0]).map((g) => NOMS_REGLES[g].toLowerCase()).join(", ")}.`));
+  if (L.ventes.length) { const g = el("div", "tuiles"), A = L.apres, t = (nom, x, y) => { const b = el("div"); b.append(el("span", "", nom), el("b", "", cent(y, 0)), el("span", "", `avant ${cent(x, 0)}`)); g.append(b); }; t("Perte possible", P.etat.baisse, A.baisse); t("Spéculatif", P.etat.paris, A.paris); t("Fonds large", P.etat.socle, A.socle); z.push(el("span", "motif", "Après ces ventes"), g); }
+  const gardees = P.lignes.filter((l) => l.gardee);
+  if (gardees.length) { const b = el("button", "lien-ligne", `Tu gardes quoi qu'il arrive : ${gardees.map((l) => l.nom).join(", ")} ›`); b.type = "button"; b.onclick = () => ouvrirGardees(); z.push(b); }
+  // Où entrer : le fonds large qui manque, puis les secteurs où il reste de la place
+  z.push(el("h2", "", "Où entrer"));
+  const cash = P.liquidites?.eur >= 1 ? ` Tu as ${euros(P.liquidites.eur)} de liquidités sur Trade Republic.` : "";
+  z.push(el("p", "chapeau", (S ? "D'abord le fonds large qui te manque, puis les secteurs où il reste de la place." : L.achat ? "L'argent des ventes peut aller dans un fonds large, ou dans un secteur où il reste de la place." : `${R.socle ? "Ton fonds large est à son niveau. " : ""}Voici les secteurs où il reste de la place.`) + cash));
+  if (S || L.achat) {
+    const r = el("button", "rangee"), m = el("span", "milieu"), d = el("span", "droite"); r.type = "button"; r.onclick = () => ouvrirSocle();
+    m.append(el("span", "nom", P.plan.monde < 1 ? "Fonds large et livret" : "Fonds large"), el("span", "sous", S ? `${cent(P.etat.socle, 0)} de ton argent, ${cent(R.socle, 0)} voulus` : `${cent(P.etat.socle, 0)} de ton argent`));
+    d.append(el("span", "hausse", `+${euros(L.achat || S.neuf || S.manque)}`), el("small", "", L.achat ? "tes ventes" : "argent neuf")); r.append(m, d); z.push(r);
+    if (S && L.achat && S.neuf) { const b = el("button", "lien-ligne", `Puis ${rythme(S.neuf)} pour atteindre ${cent(R.socle, 0)} ›`); b.type = "button"; b.style.padding = "0 0 8px"; b.onclick = () => ouvrirSocle(); z.push(b); }
+  }
+  if (P.entrees.length) { const l = P.entrees.map(secteurPlan); z.push(el("span", "motif", `Secteurs avec de la place${l.some((s) => s.signaux.some((x) => x.genre !== "effet")) ? "" : ". Aucun départ repéré en Bourse : rien ne presse"}`), listeCourte(l, rangeeEntree, 4)); }
+  z.push(...equilibre());
+  // Les deux autres chemins, repliés
+  const pli = (titre, ...dedans) => { const d = el("details", "calmes"); d.append(el("summary", "", titre), ...dedans); z.push(d); }, phrase = (t) => el("p", "texte", t);
+  if (P.plan.ajout) pli("Sans rien vendre", phrase(`${euros(P.plan.ajout)} d'argent neuf dans un fonds large suffiraient à respecter toutes tes règles : ${rythme(P.plan.ajout)}. Tes lignes ne bougent pas, elles pèsent seulement moins dans l'ensemble.`));
+  if (S?.ventes.ventes.length) pli("Sans argent neuf", phrase(`Pour atteindre ${cent(R.socle, 0)} en fonds large tout de suite, il faudrait vendre aussi ${euros(S.ventes.achat)}. Impôt estimé, toutes ventes comprises : ${S.ventes.impot ? euros(S.ventes.impot) : "aucun"}.`), listeCourte(S.ventes.ventes, rangeeVente, 5));
+  pli("Comment c'est calculé", phrase("Tes réponses donnent des limites de départ. Touche une règle pour la changer : le plan se refait aussitôt. Pour chaque limite dépassée, il réduit d'abord la ligne qui secoue le plus pour ce qu'elle pèse, en comptant l'impôt. Les secteurs que tu privilégies sont ménagés."),
+    phrase("Aucun cours ne dit quand sortir : sur 199 374 cas depuis 2018, dans environ 2 000 sociétés, aucune situation (plus haut, plus bas, chute, envolée) n'annonce la suite. 44 à 54 valeurs sur 100 ont battu leur marché en six mois, quel que soit l'état de départ. Le plan surveille donc la taille et le risque, pas les cours."),
+    phrase("La perte possible vient des secousses de tes lignes depuis un an. Testé sur 4 200 portefeuilles tirés au hasard depuis 2018 : 12 sur 100 sont tombés à ce niveau en cours d'année, 1 sur 100 a fini l'année plus bas."),
+    phrase("L'impôt est celui d'un compte-titres, 31,4 % des gains, les pertes de l'année déduites. Les cryptomonnaies sont comptées à part."));
+  if (P.non_classees) z.push(el("p", "statut", `${pluriel(P.non_classees, "ligne")} pas encore rangée${P.non_classees > 1 ? "s" : ""} dans un secteur : le plan sera plus juste dans quelques minutes.`));
+  z.push(el("p", "statut", "Un calcul à partir de tes règles et des cours passés, pas un conseil : je ne suis pas conseiller financier."));
+  $("contenu-plan").replaceChildren(...z);
+}
+function rangeeVente(v) {
+  const l = lignePlan(v.isin), r = el("button", "rangee"), m = el("span", "milieu"), d = el("span", "droite"); r.type = "button"; r.onclick = () => ouvrirLignePlan(v.isin);
+  m.append(el("span", "nom", v.nom), el("span", "sous", `${cent(l.poids)} de l'argent, ${cent(l.risque)} du risque`)); d.append(el("span", "", `−${euros(v.montant)}`), el("small", "", partDe(v))); r.append(m, d); return r;
+}
+const signalDit = (x) => (x.genre === "depart" ? `Départ repéré en Bourse : ${x.nom}` : x.genre === "proche" ? `Un départ approche : ${x.nom}` : `Pas encore dans les cours : ${x.nom.charAt(0).toLowerCase() + x.nom.slice(1)}`);
+function rangeeEntree(s) {
+  const r = el("button", "theme"), m = el("span", "milieu"), d = el("span", "droite"), x = s.signaux[0], p = pousseDe(s.pousse); r.type = "button"; r.onclick = () => ouvrirSecteur(s.theme);
+  m.append(el("span", "nom", secteurCourt(s.theme))); m.append(el("span", "sous", `${cent(s.poids, 0)} aujourd'hui${p ? `. ${p}` : ""}`)); if (x) m.append(el("span", `neuf ${x.genre === "depart" ? "hausse" : ""}`, signalDit(x)));
+  d.append(el("span", "", centaine(s.place)), el("small", "", "au plus")); r.append(m, d); return r;
+}
+/** Part de l'argent et part du risque, secteur par secteur, avec la limite de chacun ; avant ou après les ventes. */
+function equilibre() {
+  const P = PLAN, z = [], S = P.secteurs.filter((s) => s.poids >= 0.5 || s.apres >= 0.5 || s.voulu).sort((a, b) => !!b.voulu - !!a.voulu), absents = P.secteurs.filter((s) => !S.includes(s) && s.theme !== "Autre"), ventes = P.plan?.limites.ventes.length, max = Math.max(...S.flatMap((s) => [s.plafond ?? s.voulu ?? 0, s.poids, s.risque, s.apres, s.apres_risque])) * 1.03, majs = [];
+  if (!ventes) VUE_PLAN = "avant";
+  const phrase = el("p", "chapeau"), dire = () => {
+    // Les deux secteurs qui pèsent le plus au-delà de leur part d'argent
+    const a = VUE_PLAN === "apres", l = S.map((s) => [secteurCourt(s.theme), a ? s.apres : s.poids, a ? s.apres_risque : s.risque]).filter((x) => x[2] - x[1] >= 3 && x[2] >= x[1] * 1.2).sort((x, y) => y[2] - y[1] - x[2] + x[1]).slice(0, 2), somme = (i) => cent(l.reduce((t, x) => t + x[i], 0), 0);
+    phrase.textContent = typo(l.length ? `${enListe(l.map((x) => x[0]), 2).replace(", ", " et ")} : ${somme(1)} de ton argent, mais ${somme(2)} de ton risque.` : "Aucun secteur ne pèse beaucoup plus dans ton risque que dans ton argent.");
+  };
+  z.push(el("h2", "", "Équilibre entre secteurs"), phrase);
+  if (ventes) { const b = el("div", "periodes"); for (const [k, t] of [["avant", "Aujourd'hui"], ["apres", "Après les ventes"]]) { const x = el("button", "", t); x.type = "button"; x.setAttribute("aria-pressed", VUE_PLAN === k); x.onclick = () => { VUE_PLAN = k; for (const y of b.children) y.setAttribute("aria-pressed", y === x); dire(); for (const f of majs) f(); }; b.append(x); } z.push(b); }
+  const lg = el("div", "legende"), leg = (nom, fond, trait) => { const x = el("span"), i = el("i", trait ? "trait" : ""); if (fond) i.style.background = fond; x.append(i, nom); lg.append(x); }; leg("Argent", COULEUR.bleu); leg("Risque", COULEUR.orange); if (P.regles) leg("Ta règle", null, true); z.push(lg);
+  const rendu = (s) => {
+    const b = el("button"), h = el("span", "haut"), v = el("span"), m1 = el("span", "mesure"), m2 = el("span", "mesure risque"), i1 = el("i"), i2 = el("i", "trop"), i3 = el("i"); b.type = "button"; b.onclick = () => ouvrirSecteur(s.theme);
+    h.append(el("span", "", secteurCourt(s.theme)), v); m1.append(i1, i2); const regle = s.plafond ?? s.voulu; if (regle) { const t = el("b"); t.style.left = `${(regle / max) * 100}%`; m1.append(t); } m2.append(i3); b.append(h, m1, m2);
+    const maj = () => { const a = VUE_PLAN === "apres", p = a ? s.apres : s.poids, q = a ? s.apres_risque : s.risque, c = s.plafond ?? Infinity, dans = Math.min(p, c), trop = p > c + 0.05 ? p - c : 0;
+      i1.style.width = `${(dans / max) * 100}%`; i2.style.left = `${(dans / max) * 100}%`; i2.style.width = `${(trop / max) * 100}%`; i2.style.visibility = trop ? "" : "hidden"; i3.style.width = `${(q / max) * 100}%`;
+      v.replaceChildren(el("span", trop ? "baisse" : "", cent(p, 0)), el("em", "", ` · risque ${cent(q, 0)}`)); b.setAttribute("aria-label", `${s.theme} : ${cent(p, 0)} de l'argent, ${cent(q, 0)} du risque${s.plafond != null ? `, limite ${cent(s.plafond, 0)}` : ""}`); };
+    maj(); majs.push(maj); return b;
+  };
+  const g = listeCourte(S, rendu, 7); g.classList.add("equilibre"); dire(); z.push(g);
+  if (absents.length) z.push(el("p", "statut", `Absent${absents.length > 1 ? "s" : ""} de ton portefeuille : ${enListe(absents.map((s) => secteurCourt(s.theme)), 5)}.`));
+  return z;
+}
+// ── les fiches du plan ──
+const deuxTuiles = (a, b) => { const g = el("div", "duel"); for (const [v, t] of [a, b]) { const x = el("div"); x.append(el("b", "", v), el("span", "", t)); g.append(x); } return g; };
+const raisons = (l) => { const u = el("ul", "raisons"); u.append(...l.map((t) => el("li", "", t))); return u; };
+/** Une ligne : pourquoi l'alléger, pourquoi la garder. */
+function ouvrirLignePlan(isin, retour) {
+  const P = PLAN, l = lignePlan(isin), v = P.plan?.limites.ventes.find((x) => x.isin === isin) || P.plan?.socle?.ventes.ventes.find((x) => x.isin === isin), s = secteurPlan(l.theme), part = l.poids ? l.risque / l.poids : 1, revenir = () => ouvrirLignePlan(isin, retour);
+  if (retour) RETOUR = retour;
+  ouvrir((z) => {
+    z.append(el("h3", "", l.nom), el("div", "sous-titre", `${l.theme} · ${euros(l.valeur)}`));
+    if (v && !l.gardee) z.append(el("p", "texte", `Le plan propose ${v.montant > v.valeur * 0.98 ? `de la vendre en entier, ${euros(v.montant)}` : `d'en vendre ${euros(v.montant)}, ${partDe(v)}`}, ${raisonDe(v.pour)}.`));
+    z.append(deuxTuiles([cent(l.poids), "de ton argent"], [cent(l.risque), "de ton risque"]));
+    const contre = [], pour = [];
+    if (part >= 1.3) contre.push(`Elle secoue ${nombre(part)} fois plus que ce qu'elle pèse.`); else if (part < 0.75) pour.push("Elle calme l'ensemble : elle pèse moins dans ton risque que dans ton argent.");
+    if (l.pari) contre.push(`C'est un pari spéculatif : elle bouge d'environ ${nombre(l.vol / 15.87, 0)} % un jour ordinaire.`);
+    if (l.surchauffe) contre.push("Elle est en surchauffe : elle a monté très vite.");
+    if (l.pareille) contre.push(`Elle bouge presque comme ${l.pareille} : une des deux suffit souvent.`);
+    if (l.gain < -1) contre.push(`Elle est en perte de ${euros(l.gain)} : la vendre n'est pas imposé, et cette perte se déduit de tes gains.`); else if (l.gain * 0.314 >= 10) pour.push(`La vendre en entier coûterait environ ${euros(l.gain * 0.314)} d'impôt, avant de déduire tes pertes.`);
+    if (s?.conviction) pour.push("Son secteur fait partie de ceux que tu privilégies.");
+    for (const x of l.innovations) if (x.sens) (x.sens > 0 ? pour : contre).push(`${x.nom} ${x.sens > 0 ? "l'aide" : "lui nuit"}. ${x.pourquoi}`);
+    z.append(el("h4", "", "Pour l'alléger"), contre.length ? raisons(contre) : el("p", "texte", "Rien de particulier."), el("h4", "", "Pour la garder"), pour.length ? raisons(pour) : el("p", "texte", "Rien de particulier."));
+    const note = el("p", "chapeau"); note.style.marginTop = "12px"; z.append(note); note.append(typo(`${l.recul != null && l.recul <= -10 ? `Elle est ${cent(l.recul, 0)} sous son plus haut d'un an, mais son cours ne dit pas s'il faut sortir` : "Son cours ne dit pas s'il faut sortir"} : aucune situation passée n'annonce la suite.${l.jeune ? " Peu d'historique : ses chiffres sont moins sûrs." : ""}`));
+    if (l.surchauffe) { const b = el("button", "lien-ligne", "Peut-elle encore monter ? ›"); b.type = "button"; b.style.paddingTop = "0"; b.onclick = async () => { try { RISQUES = RISQUES || await appel("reflexe-appli", { action: "risques" }); const M = RISQUES.montees?.en_cours?.find((x) => x.isin === isin), x = RISQUES.lignes.find((y) => y.isin === isin); if (M && x) puis(revenir, () => ouvrirMontee(x, M, RISQUES)); } catch (x) { toast(x.message); } }; z.append(b); }
+    const a = el("div", "actions"), b1 = el("button", "pilule", l.gardee ? "Ne plus la garder" : "Je la garde"), b2 = el("button", "pilule noire", "Actualités"); b1.type = b2.type = "button";
+    b1.onclick = async () => { b1.disabled = true; try { await changerPlan(l.gardee ? { lacher: isin } : { garder: isin }); fermer(); toast(l.gardee ? `${l.nom} peut de nouveau être allégée.` : `${l.nom} est gardée : le plan est refait sans elle.`); } catch (x) { b1.disabled = false; toast(x.message); } };
+    b2.onclick = () => puis(revenir, () => ouvrirValeur((ETAT?.positions || []).find((p) => p.isin === isin) || l));
+    if (P.profil) a.append(b1); a.append(b2); z.append(a, el("p", "statut", "Des faits à peser, pas un conseil."));
+  });
+}
+/** Un secteur : ce qu'il pèse, la place qui reste, tes lignes, et ce qui s'y passe. */
+function ouvrirSecteur(theme) {
+  const P = PLAN, s = secteurPlan(theme), siennes = P.lignes.filter((l) => l.theme === theme), retour = () => ouvrirSecteur(theme), p = pousseDe(s.pousse);
+  ouvrir((z) => {
+    z.append(el("h3", "", theme), el("div", "sous-titre", s.conviction ? "Un secteur que tu privilégies" : siennes.length ? pluriel(siennes.length, "ligne") : "Absent de ton portefeuille"));
+    z.append(deuxTuiles([cent(s.poids), "de ton argent"], [cent(s.risque), "de ton risque"]));
+    if (s.plafond != null) z.append(el("p", "texte", s.poids > s.plafond + 0.05 ? `Ta limite est ${cent(s.plafond, 0)} : ce secteur la dépasse de ${euros((s.poids - s.plafond) * P.total / 100)}.` : `Ta limite est ${cent(s.plafond, 0)}. Il reste de la place pour ${centaine(s.place)}, et ${centaine(P.regles.ligne * P.total / 100)} au plus sur une même ligne.`));
+    if (p && theme !== "Indices larges") z.append(el("p", "texte", `${p} : ses valeurs ${s.pousse < 0.8 ? "bougent peu avec les tiennes" : s.pousse > 1.25 ? "bougent avec les tiennes, et plus fort" : "bougent à peu près comme les tiennes"}.`));
+    if (s.signaux.length) z.append(el("h4", "", "Ce qui s'y passe"), ...s.signaux.map((x) => { const b = el("button", "theme"), m = el("span", "milieu"); b.type = "button"; m.append(el("span", "nom", x.nom), el("span", "sous", x.genre === "effet" ? `${x.innovation}. Effet attendu ${horizon(x.quand)}, pas encore dans les cours.` : x.genre === "depart" ? `Départ repéré en Bourse le ${jourCourt(x.jour)}` : "Un départ approche en Bourse")); b.append(m, el("span", "droite", "›")); b.onclick = () => puis(retour, () => (x.genre === "effet" ? ouvrirInnovation(x.id, x.innovation) : ouvrirPiste(x.id, x.nom))); return b; }));
+    if (siennes.length) z.append(el("h4", "", "Tes lignes"), listeCourte(siennes, (l) => { const r = el("button", "rangee"), m = el("span", "milieu"); r.type = "button"; r.onclick = () => ouvrirLignePlan(l.isin, retour); m.append(el("span", "nom", l.nom), el("span", "sous", `${cent(l.poids)} de l'argent, ${cent(l.risque)} du risque`)); r.append(m, el("span", "droite", euros(l.valeur))); return r; }, 6));
+    if (s.themes.length) z.append(el("h4", "", "Thèmes à regarder"), el("p", "chapeau", "D'abord ceux qui bougent le moins avec tes lignes."), listeCourte(s.themes, (t) => { const b = el("button", "rangee"), m = el("span", "milieu"); b.type = "button"; b.onclick = () => puis(retour, () => ouvrirPiste(t.id, t.nom)); m.append(el("span", "nom", t.nom), el("span", "sous", pousseDe(t.pousse) ?? "Pas encore mesuré")); b.append(m, el("span", "droite", "›")); return b; }, 5));
+    if (!P.regles) z.append(el("p", "statut", "Réponds aux six questions pour connaître ta limite dans ce secteur."));
+  });
+}
+/** Une règle : où tu en es, ce qu'elle veut dire, et de quoi la régler. */
+function ouvrirRegle(g) {
+  const P = PLAN, R = P.regles, C = reglesPlan(g), c = C[0], F = { perte: "la perte que tu dis pouvoir encaisser", horizon: "la date où tu auras besoin de cet argent", reaction: "ce que tu ferais en pleine chute" };
+  const pas = (cle, nom, n, min, max) => {
+    const x = el("div", "pas"), moins = el("button", "", "−"), plus = el("button", "", "+"), v = el("b", "", `${R[cle]} %`); let val = R[cle]; moins.type = plus.type = "button"; moins.setAttribute("aria-label", "Baisser"); plus.setAttribute("aria-label", "Monter");
+    const bouger = (d) => { val = Math.min(max, Math.max(min, val + d)); v.textContent = typo(`${val} %`); moins.disabled = val <= min; plus.disabled = val >= max; clearTimeout(reglageT); reglageT = setTimeout(async () => { try { await changerPlan({ reglages: { [cle]: val } }); if (ouverte()) ouvrirRegle(g); } catch (y) { toast(y.message); } }, 550); };
+    moins.disabled = val <= min; plus.disabled = val >= max; moins.onclick = () => bouger(-n); plus.onclick = () => bouger(n); x.append(el("span", "", nom), moins, v, plus); return x;
+  };
+  ouvrir((z) => {
+    z.append(el("h3", "", { risque: "Risque", ligne: "Taille des lignes", secteur: "Place des secteurs", paris: "Paris spéculatifs", socle: "Fonds large" }[g]));
+    if (g === "risque") z.append(deuxTuiles([`−${cent(c.valeur, 0)}`, "possible en un an"], [`−${cent(c.limite, 0)}`, "ta limite"]), el("p", "texte", `${c.ok ? "Ton portefeuille reste dans ta limite." : `Dans une très mauvaise année, tu perdrais ${environ(c.euros)} de plus que ta limite.`} Elle vient de tes réponses : ici, c'est ${F[R.frein]} qui la fixe.`), el("p", "texte", `Un fonds monde pourrait perdre ${cent(P.monde.baisse, 0)} en un an.`));
+    if (g === "ligne") z.append(el("p", "texte", c.ok ? `Ta plus grosse ligne, ${c.nom}, pèse ${cent(c.valeur)}. Ta limite est ${R.ligne} %.` : `${pluriel(C.length, "ligne dépasse", "lignes dépassent")} ta limite de ${R.ligne} % : ${C.map((x) => `${x.nom} (${cent(x.valeur)})`).join(", ")}.`), el("p", "texte", "Une mauvaise nouvelle sur une seule société ne doit pas pouvoir abîmer tout le reste. Repère : un fonds géré en Europe met en général 5 % au plus sur une société, 10 % par exception. Tes fonds ne sont pas concernés."), pas("ligne", "Au plus sur une ligne", 1, 1, 50));
+    if (g === "secteur") z.append(el("p", "texte", c.ok ? `Aucun secteur ne dépasse. Le plus proche de sa limite est ${secteurCourt(c.nom)} : ${cent(c.valeur)}, pour ${cent(c.limite)} au plus.` : `${C.map((x) => `${secteurCourt(x.nom)} : ${cent(x.valeur)}, pour ${cent(x.limite)} au plus`).join(". ")}.`), el("p", "texte", `Les secteurs que tu privilégies ont droit à plus de place : ${R.convictions.length ? enListe(R.convictions.map(secteurCourt), 5) : "tu n'en as choisi aucun"}.`), pas("conviction", "Un secteur que tu privilégies", 5, 5, 100), pas("autre", "Un autre secteur", 5, 5, 100));
+    if (g === "paris") { const l = P.lignes.filter((x) => x.pari); z.append(deuxTuiles([cent(c.valeur), "de ton argent"], [cent(c.limite, 0), "au plus"]), el("p", "texte", "Un pari spéculatif est une valeur qui bouge de 5 % ou plus un jour ordinaire, le dernier niveau de l'échelle de risque. Elle peut doubler comme perdre la moitié en quelques mois."), pas("paris", "Au plus en spéculatif", 5, 0, 100)); if (l.length) z.append(el("h4", "", "Tes paris"), listeCourte(l, (x) => { const r = el("button", "rangee"), m = el("span", "milieu"); r.type = "button"; r.onclick = () => ouvrirLignePlan(x.isin, () => ouvrirRegle(g)); m.append(el("span", "nom", x.nom), el("span", "sous", `Bouge d'environ ${nombre(x.vol / 15.87, 0)} % par jour`)); r.append(m, el("span", "droite", cent(x.poids))); return r; }, 8)); }
+    if (g === "socle") z.append(deuxTuiles([cent(c.valeur), "de ton argent"], [cent(c.limite, 0), "au moins"]), el("p", "texte", `Un fonds large contient des centaines de sociétés de tous les secteurs : une faillite ne s'y voit presque pas. En un an, un fonds monde pourrait perdre ${cent(P.monde.baisse, 0)}, et ton portefeuille ${cent(P.etat.baisse, 0)}.`), el("p", "texte", "Repère : les gérants mettent souvent 60 à 80 % dans ce type de fonds, et gardent le reste pour leurs convictions."), pas("socle", "Au moins en fonds large", 5, 0, 95));
+    if (g === "risque") { const b = el("button", "pilule noire", "Revoir mes réponses"); b.type = "button"; b.style.cssText = "width:100%;justify-content:center;margin-top:16px"; b.onclick = () => questionner(); z.append(b); }
+  });
+}
+/** Le fonds large : pourquoi, combien, et par quels chemins. */
+function ouvrirSocle() {
+  const P = PLAN, R = P.regles, L = P.plan.limites, S = P.plan.socle, m = P.plan.monde;
+  ouvrir((z) => {
+    z.append(el("h3", "", m < 1 ? "Fonds large et livret" : "Fonds large"), deuxTuiles([cent(P.etat.socle), "aujourd'hui"], [cent(R.socle, 0), "voulus"]));
+    if (L.achat) z.append(el("p", "texte", `Tes ventes y apportent ${euros(L.achat)} : il passerait à ${cent(L.apres.socle)}.`));
+    if (S) z.append(el("h4", "", "Pour atteindre le reste"), raisons([S.neuf ? `Avec de l'argent neuf : ${euros(S.neuf)}, soit ${rythme(S.neuf)}.` : "L'argent neuf seul n'y suffirait pas.", S.ventes.ventes.length ? `Sans argent neuf : ${euros(S.ventes.achat)} de ventes en plus. Voir « Sans argent neuf », plus bas dans le plan.` : null, P.liquidites?.eur >= 1 ? `Avec tes liquidités : ${euros(P.liquidites.eur)} disponibles sur Trade Republic.` : null].filter(Boolean)));
+    z.append(el("h4", "", "Lequel ?"), el("p", "texte", `Un fonds qui suit un indice large : monde entier, ou grandes sociétés de plusieurs pays. Plus il est large, plus il calme l'ensemble.${m < 1 ? ` Pour ta limite de risque, il bouge encore trop : garde ${cent((1 - m) * 100, 0)} de cette part sans risque, sur un livret ou un fonds monétaire.` : ""}`));
+    const b = el("button", "lien-ligne", "Changer la part voulue ›"); b.type = "button"; b.onclick = () => puis(() => ouvrirSocle(), () => ouvrirRegle("socle")); z.append(b, el("p", "statut", "Un calcul à partir de tes règles, pas un conseil."));
+  });
+}
+function ouvrirGardees() {
+  ouvrir((z) => { z.append(el("h3", "", "Lignes que tu gardes"), el("p", "texte", "Le plan ne les touche jamais. Touche une ligne pour la rendre au calcul."), ...PLAN.lignes.filter((l) => l.gardee).map((l) => { const r = el("button", "rangee"), m = el("span", "milieu"); r.type = "button"; m.append(el("span", "nom", l.nom), el("span", "sous", `${cent(l.poids)} de l'argent, ${cent(l.risque)} du risque`)); r.append(m, el("span", "suivre", "Rendre"));
+    r.onclick = async () => { try { await changerPlan({ lacher: l.isin }); if (PLAN.lignes.some((x) => x.gardee)) ouvrirGardees(); else fermer(); } catch (x) { toast(x.message); } }; return r; })); });
+}
+/** Les six questions, une par écran : toucher une réponse passe à la suivante. */
+function questionner() {
+  const P = PLAN, E = P.etat, avant = P.profil?.reponses, rep = { convictions: [], ...(avant || {}) }, sous = (x) => euros(Math.round((P.total * x) / 10000) * 100);
+  const Q = [
+    ["horizon", "Quand auras-tu besoin de cet argent ?", "Plus c'est loin, plus tu as le temps de te refaire après une chute.", [["moins3", "Dans moins de 3 ans"], ["3a5", "Dans 3 à 5 ans"], ["5a10", "Dans 5 à 10 ans"], ["plus10", "Dans plus de 10 ans"]]],
+    ["perte", "Quelle perte peux-tu encaisser en un an ?", `Aujourd'hui, une très mauvaise année te coûterait ${environ(E.baisse_eur)}, soit ${cent(E.baisse, 0)}.`, [10, 20, 30, 40, 50].map((x) => [x, `−${sous(x)}`, `${x} %`])],
+    ["reaction", "Ton portefeuille perd un quart en un mois. Que fais-tu ?", "Réponds ce que tu ferais vraiment, pas ce qu'il faudrait faire.", [["vendre", "Je vends tout"], ["alleger", "J'en vends une partie"], ["attendre", "Je ne touche à rien"], ["racheter", "J'en rachète"]]],
+    ["socle", "Quelle part veux-tu dans un fonds large ?", `Un fonds large contient des centaines de sociétés et bouge moins que tes lignes. Les gérants y mettent souvent 60 à 80 %. Aujourd'hui : ${cent(E.socle, 0)}.`, [0, 20, 40, 60, 80].map((x) => [x, x ? `${x} %` : "Aucune", x ? sous(x) : ""])],
+    ["paris", "Combien au plus en paris spéculatifs ?", `Une valeur spéculative bouge de 5 % ou plus un jour ordinaire : elle peut doubler, ou perdre la moitié. Aujourd'hui : ${cent(E.paris, 0)}.`, [0, 10, 20, 30].map((x) => [x, x ? `${x} %` : "Aucun", x ? sous(x) : ""])],
+    ["convictions", "Quels secteurs veux-tu privilégier ?", "Cinq au plus. Ils auront droit à plus de place que les autres.", P.choix],
+  ];
+  const poser = (i) => { const [cle, titre, aide, choix] = Q[i], corps = (feuille) => {
+    const z = el("div", "question"); if (!i) { z.append(el("span", "retour", "Six questions")); z.firstChild.style.color = "var(--doux)"; } feuille.append(z);
+    const av = el("div", "avance"); for (let k = 0; k < Q.length; k++) av.append(el("i", k <= i ? "fait" : "")); av.setAttribute("role", "img"); av.setAttribute("aria-label", `Question ${i + 1} sur ${Q.length}`); z.append(av, el("h3", "", titre), el("p", "chapeau", aide));
+    if (cle !== "convictions") { for (const [val, texte, petit] of choix) { const b = el("button", "reponse"); b.type = "button"; b.setAttribute("aria-pressed", rep[cle] === val); b.append(el("span", "", texte)); if (petit) b.append(el("small", "", petit));
+      b.onclick = () => { rep[cle] = val; for (const x of z.querySelectorAll(".reponse")) x.setAttribute("aria-pressed", x === b); setTimeout(() => poser(i + 1), 170); }; z.append(b); } return; }
+    const g = el("div", "choix-secteurs"), ok = el("button", "pilule", "Voir mon plan"); ok.type = "button"; ok.style.cssText = "width:100%;justify-content:center;margin-top:18px";
+    for (const t of choix) { const b = el("button", "puce", secteurCourt(t)); b.type = "button"; b.setAttribute("aria-pressed", rep.convictions.includes(t)); b.onclick = () => { const a = rep.convictions.includes(t); if (!a && rep.convictions.length >= 5) return toast("Cinq secteurs au plus."); rep.convictions = a ? rep.convictions.filter((x) => x !== t) : [...rep.convictions, t]; b.setAttribute("aria-pressed", !a); }; g.append(b); }
+    ok.onclick = async () => { ok.disabled = true; try { await changerPlan({ reponses: rep }); fermer(); window.scrollTo({ top: 0 }); toast(`Profil ${PLAN.regles.nom.toLowerCase()} : ton plan est prêt.`); } catch (x) { ok.disabled = false; toast(x.message); } };
+    z.append(g, ok);
+  }; if (i) puis(() => poser(i - 1), () => ouvrir(corps)); else ouvrir(corps); };
+  poser(0);
+}
+
+// ── état de Réflexe (réglages) ──
+const ecartPct = (x) => `${Math.abs(x).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} %`;
+async function chargerSante() {
+  let s; try { s = await appel("reflexe-appli", { action: "sante" }); } catch { return; }
+  const ligne = (nom, sous, droite, genre = "") => { const r = el("div", "rangee"), m = el("span", "milieu"); m.append(el("span", "nom", nom)); if (sous) m.append(el("span", "sous", sous)); r.append(m); if (droite) r.append(el("span", `droite ${genre}`, droite)); return r; };
+  const d = s.depenses, dol = (x) => `${Number(x).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} $`, pannes = Object.entries(s.erreurs || {}), retard = s.cycle ? s.maintenant - s.cycle : null;
+  $("sante").replaceChildren(
+    ligne("Veille", retard === null ? "Premier passage en cours" : retard > 600 ? `Arrêtée depuis ${heure(s.cycle)}` : `Dernier passage à ${heure(s.cycle)}`, retard !== null && retard > 600 ? "En panne" : "Active", retard !== null && retard > 600 ? "baisse" : "hausse"),
+    ...(s.controle ? [ligne("Chiffres", `${s.controle.lignes} lignes comparées à Trade Republic · ${heure(s.controle.ts)}${Math.abs(s.controle.pire.ecart) >= 0.5 ? `. Plus gros écart : ${s.controle.pire.nom}, ${ecartPct(s.controle.pire.ecart)}` : ""}`, Math.abs(s.controle.ecart) < 0.005 ? "Identiques" : `${ecartPct(s.controle.ecart)} d'écart`, Math.abs(s.controle.ecart) < 0.3 ? "hausse" : "baisse")] : []),
+    ligne("Sources d'actus", s.pannes.length ? `Ne répondent pas : ${s.pannes.map((x) => x.nom).join(", ")}` : "Toutes répondent", `${s.flux.flux - s.flux.en_echec} sur ${s.flux.flux}`),
+    ...(s.ia ? [ligne("Claude aujourd'hui", majuscule(d.motifs.filter((x) => x.cout >= 0.005).slice(0, 4).map((x) => `${x.motif} ${dol(x.cout)}`).join(", ")) || (d.appels ? `${pluriel(d.appels, "appel")}, moins d'un centime` : "Aucun appel"), dol(d.jour)), ligne("Claude par jour", "Moyenne des derniers jours, estimée au tarif public", d.moyenne === null ? "—" : dol(d.moyenne))] : []),
+    ...pannes.map(([k, x]) => ligne(`Étape « ${k} »`, `${x.message} · ${x.fois} fois, dernière à ${heure(x.ts)}`, "En panne", "baisse")));
+}
+
+// ── données ──
+async function charger() {
+  try {
+    const [e, m] = await Promise.all([appel("reflexe-appli", { action: "etat" }), appel("reflexe-appli", { action: "messages" })]);
+    ETAT = e; MSG = m.messages; bandeau(""); afficher(); viser();
+  } catch (x) { bandeau(x.message); }
+}
+/** Cours relus sans recharger le reste : les chiffres bougent pendant que l'appli est ouverte. */
+async function rafraichir() {
+  if (!ETAT) return;
+  try { const c = await appel("reflexe-appli", { action: "cours" }); Object.assign(ETAT, { positions: c.positions, liste: c.liste, seance: c.seance }); afficherChiffres(); } catch { /* prochain passage */ }
+}
+
+const TRIS = { valeur: "Par valeur", mouvement: "Par mouvement", lire: "À lire d'abord" };
+let TRI = memoire.lire("reflexe_tri") in TRIS ? memoire.lire("reflexe_tri") : "valeur";
+$("tri").onclick = () => { const k = Object.keys(TRIS); TRI = k[(k.indexOf(TRI) + 1) % k.length]; memoire.ecrire("reflexe_tri", TRI); afficherChiffres(); };
+const lettres = (nom) => el("span", "icone ligne", (nom || "?").replace(/[^A-Za-zÀ-ÿ0-9]/g, "").slice(0, 2).toUpperCase());
+
+function rangeeValeur(p, suivie = false) {
+  const e = ETAT, r = el("button", "rangee"); r.type = "button"; r.onclick = () => ouvrirValeur(p);
+  const m = el("span", "milieu"), nl = (e.a_lire || {})[p.isin] || 0, sous = el("span", "sous", suivie ? (p.prix ? eur(p.prix) : "Cours en cours de lecture") : eur((p.quantite || 0) * (p.prix || 0)));
+  if (nl) sous.append(" · ", el("span", "non-lues", `${nl} à lire`));
+  m.append(el("span", "nom", p.nom), sous);
+  const x = p.var_jour, d = el("span", "droite"), sg = (e.signaux || {})[p.isin]; d.append(el("span", classe(x), pc(x)));
+  if (sg) { const [lib, cl] = signal(sg); d.append(el("span", `signal ${cl}`, lib)); }
+  else if (x != null && Math.abs(x) >= 5 && (e.expliques || {})[p.isin]) d.append(el("span", "signal non-lues", "Voir pourquoi ›"));
+  else if (!suivie && x != null) d.append(el("small", "", `${signe(p.jour_eur, 2)} €`));
+  r.append(lettres(p.nom), m, d); return r;
+}
+/** Total, variation du jour, heure des cours, lignes : tout ce qui bouge avec les cours. */
+function afficherChiffres() {
+  const e = ETAT, val = (p) => (p.quantite || 0) * (p.prix || 0), tot = e.positions.reduce((s, p) => s + val(p), 0), jour = e.positions.reduce((s, p) => s + (p.jour_eur || 0), 0);
+  $("total").textContent = e.positions.length ? eur(tot) : "—";
+  const v = tot && tot !== jour ? (jour / (tot - jour)) * 100 : null;
+  $("var-jour").textContent = v === null ? "" : `${pc(v)} · ${signe(jour, 2)} €`; $("var-jour").className = `var variation ${classe(v)}`;
+  const s = e.seance || {}, quand = Math.max(0, ...e.positions.filter((p) => p.type !== "crypto").map((p) => p.quand || 0)), ouverte = s.ouverte && !e.pause;
+  $("point").className = `point${e.pause ? " pause" : ouverte ? "" : " ferme"}`;
+  $("statut").textContent = e.pause ? "En pause" : !e.positions.length ? "Synchronise Trade Republic pour commencer" : s.ouverte ? `Cours de ${heure(quand)}` : `Marché fermé · cours du ${jourCourt(s.jour)}`;
+  const l = (e.a_lire || {}), tri = { valeur: (a, b) => val(b) - val(a), mouvement: (a, b) => Math.abs(b.var_jour ?? 0) * (val(b) >= 1) - Math.abs(a.var_jour ?? 0) * (val(a) >= 1), lire: (a, b) => (l[b.isin] || 0) - (l[a.isin] || 0) || val(b) - val(a) }[TRI];
+  $("tri").textContent = `${TRIS[TRI]} ⇅`; $("tri").classList.toggle("cache", !e.positions.length);
+  $("lignes").replaceChildren(...(e.positions.length ? [...e.positions].sort(tri).map((p) => rangeeValeur(p)) : [el("div", "vide", "Synchronise Trade Republic pour voir tes lignes ici.")]));
+  const suivies = e.liste.filter((x) => !e.positions.some((p) => p.isin === x.isin));
+  $("bloc-suivies").classList.toggle("cache", !suivies.length); $("suivies").replaceChildren(...suivies.map((x) => rangeeValeur(x, true)));
+}
+const CERTITUDE = { "établie": "Cause établie", probable: "Cause probable", inconnue: "Aucune cause trouvée" };
+function afficherEssentiel() {
+  const l = ETAT.essentiel || [];
+  if (!l.length) return $("essentiel").replaceChildren(el("div", "vide", ETAT.positions.length ? "Rien de marquant : aucune ligne ne bouge fort et aucun fait important n'attend." : "Tes premières nouvelles arrivent après la synchro."));
+  const c = el("div", "carte");
+  c.append(...l.map((x) => {
+    const b = el("button", "savoir"), h = el("span", "titre"); b.type = "button"; h.append(el("span", "", x.titre));
+    if (x.type !== "piste" && x.v != null) h.append(el("span", classe(x.v), pc(x.v)));
+    else if (x.type === "piste") h.append(el("span", "non-lues", "Piste"));
+    b.append(h, el("span", "dit", x.texte));
+    const bas = x.type === "mouvement" ? [CERTITUDE[x.certitude], `${signe(x.eur, 0)} € sur ta ligne`, x.ordinaire ? `rare : ${nombre(x.ordinaire)} % d'ordinaire` : null].filter(Boolean).join(" · ") : x.type === "fait" ? [`Peut ${x.sens < 0 ? "peser sur" : x.sens > 0 ? "soutenir" : "faire bouger"} le cours`, x.medias > 1 ? `${x.medias} médias` : null].filter(Boolean).join(" · ") : "";
+    if (bas) b.append(el("small", "", bas));
+    b.onclick = () => { if (x.type === "piste") return ouvrirPiste(x.id, x.titre); if (x.type === "remede") return onglet("pistes"); const p = ETAT.positions.find((y) => y.isin === x.id) || ETAT.liste.find((y) => y.isin === x.id); if (p) ouvrirValeur(p); };
+    return b;
+  }));
+  $("essentiel").replaceChildren(c);
+}
+function afficherBilan() {
+  const b = ETAT.bilan_jour, fb = ETAT.fiabilite || {}, n = (fb.justes || 0) + (fb.faux || 0);
+  const mois = fb.signaux >= 5 ? ` · sur 30 jours, ${fb.gros} gros mouvement${fb.gros > 1 ? "s" : ""} après ${fb.signaux} signaux${n >= 5 ? `, sens juste ${fb.justes} fois sur ${n}` : ""}` : "";
+  if (!b) return $("bilan-soir").replaceChildren(el("div", "vide", "Premier bilan ce soir, à 22 h 35."));
+  const c = el("div", "carte"), p = b.stats?.parties;
+  const parties = p ? [["Bien vu", p.bien || "Rien à confirmer ce jour-là."], ["Erreurs", p.erreurs || "Aucune."], ["Ce que je change", p.change || "Rien pour l'instant."]] : [["", b.texte]];
+  for (const [t, x] of parties) { const d = el("div", "partie"); if (t) d.append(el("b", "", t)); const y = el("p", "", x); y.style.whiteSpace = "pre-wrap"; d.append(y); c.append(d); }
+  $("bilan-soir").replaceChildren(c, el("div", "statut", `${new Date(b.jour + "T12:00:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, (x) => x.toUpperCase())}${mois}`));
+}
+function afficher() {
+  const e = ETAT;
+  afficherChiffres(); afficherEssentiel(); afficherBilan();
+  const statuts = { proposee: ["À valider", "a-valider"], a_reconfirmer: ["À confirmer", "a-valider"], en_cours: ["En cours", "neutre"],
+    envoyee: ["Transmis", "neutre"], executee: ["Exécutée", "hausse"], partielle: ["Partielle", "hausse"], refusee: ["Refusée", "neutre"],
+    expiree: ["Expirée", "neutre"], alerte: ["À faire", "a-valider"], faite: ["Faite", "hausse"], ignoree: ["Ignorée", "neutre"],
+    echec: ["Échec", "baisse"], rejetee: ["Rejetée", "baisse"], inconnue: ["À vérifier", "baisse"] };
+  const props = e.propositions;
+  $("bloc-propositions").classList.toggle("cache", !props.length);
+  $("propositions").replaceChildren(...props.map((p) => {
+    const b = el("button", "rangee"); b.type = "button";
+    const i = el("span", `icone ${p.sens}`, p.sens === "vente" ? "↓" : "↑");
+    const m = el("span", "milieu"); m.append(el("span", "nom", `${p.sens === "vente" ? "Vendre" : "Acheter"} ${p.nom}`),
+      el("span", "sous", `${p.libelle || (p.type === "alerte" ? "Alerte" : "Proposition")} · ${heure(p.cree)}`));
+    const [lib, cl] = statuts[p.statut] || [p.statut, "neutre"];
+    const d = el("span", "droite"); d.append(el("span", cl, lib)); if (p.montant_eur) d.append(el("small", "", eur(p.montant_eur, 0)));
+    b.append(i, m, d); b.onclick = () => p.message_id ? ouvrirMessage(p.message_id) : null; return b;
+  }));
+  // activité : messages qui ne sont pas des propositions
+  const ids = new Set(props.map((p) => p.message_id)), autres = MSG.filter((m) => !ids.has(m.id)).slice(0, 4);
+  $("bloc-activite").classList.toggle("cache", !autres.length);
+  $("activite").replaceChildren(...autres.map((m) => {
+    const b = el("button", "rangee"); b.type = "button";
+    const lignesT = texteBrut(m.texte).split("\n").filter(Boolean), mi = el("span", "milieu"), d = el("span", "droite"); mi.append(el("span", "nom", (lignesT[0] || "Message").replace(/^[^\p{L}]+/u, "")), el("span", "sous", (lignesT[1] || "").replace(/^[^\p{L}]+/u, "")));
+    d.append(el("small", "", heure(m.cree))); b.append(el("span", "icone ligne", "i"), mi, d); b.onclick = () => ouvrirMessage(m.id); return b;
+  }));
+  reglages();
+  etatNotif();
+}
+
+// ── fiche d'une valeur : toutes ses actus, analysées à leur arrivée ──
+// Ce que le passé dit d'un fait de ce genre : 2 fort, 1 moyen, 0 pas plus qu'un jour ordinaire ; une flèche seulement quand son sens s'est vérifié
+const NIVEAUX = ["Faible", "Moyen", "Fort"];
+function impact(f, ev, vieux) {
+  if (!f) return ["—", "neutre"];
+  if (f.concerne === false) return ["Autre sujet", "neutre"];
+  if (ev ? ev.actuel === 0 && ev.niveau : vieux && f.gravite >= 40) return ["Passé", "neutre"];
+  const mesure = ev?.niveau != null, n = mesure ? ev.actuel ?? ev.niveau : f.gravite >= 70 ? 2 : f.gravite >= 40 ? 1 : 0, s = mesure && !ev.fleche ? 0 : f.sens;
+  if (!n) return [NIVEAUX[0], "neutre"];
+  return s ? [`${s < 0 ? "▼" : "▲"} ${NIVEAUX[n]}`, s < 0 ? "baisse" : "hausse"] : [`↕ ${NIVEAUX[n]}`, "attention"];
+}
+const compte = (f) => !!f && f.concerne !== false && f.gravite >= 40;
+// Signal d'une ligne : le fait le plus fort encore d'actualité
+function signal(sg) {
+  const fort = (sg.niveau ?? (sg.gravite >= 70 ? 2 : 1)) === 2 ? " forte" : "";
+  return sg.sens < 0 ? [`▼ Actu${fort}`, "baisse"] : sg.sens > 0 ? [`▲ Actu${fort}`, "hausse"] : [`↕ Actu${fort}`, "attention"];
+}
+// Articles d'un même fait : regroupés par événement (signaux), ou par titres très proches (autres actus)
+const motsDe = (t) => new Set(String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter((w) => w.length >= 4));
+function proches(a, b) {
+  if (Math.abs(a.quand - b.quand) > 48 * 3600) return false;
+  const x = motsDe(a.titre_fr || a.titre), y = motsDe(b.titre_fr || b.titre);
+  let c = 0; for (const w of x) if (y.has(w)) c++;
+  return c >= 3 && c / Math.min(x.size, y.size) >= 0.6;
+}
+const RANG_NIVEAU = { officielle: 0, fiable: 1, autre: 2 };
+function grouper(actus, parEvenement) {
+  const groupes = [];
+  for (const a of actus) {
+    const g = groupes.find((g) => parEvenement ? (a.evenement_id && g[0].evenement_id === a.evenement_id) : proches(g[0], a));
+    if (g) g.push(a); else groupes.push([a]);
+  }
+  // en tête de groupe : la source la plus sûre, puis la première à l'avoir publié
+  return groupes.map((g) => [...g].sort((x, y) => (RANG_NIVEAU[x.niveau] ?? 2) - (RANG_NIVEAU[y.niveau] ?? 2) || x.quand - y.quand));
+}
+function apres(ev) {
+  if (!ev || !ev.mesure) return null;
+  const morceaux = [["v1h", "1 h"], ["v1j", "1 j"], ["v1s", "1 sem"]].filter(([k]) => ev[k] !== null && ev[k] !== undefined);
+  if (!morceaux.length) return el("span", "apres neutre", "Cours mesuré 1 h, 1 jour et 1 semaine après");
+  const s = el("span", "apres neutre", "Cours après : ");
+  morceaux.forEach(([k, nom], i) => { if (i) s.append(" · "); s.append(`${nom} `, el("span", classe(ev[k]), pc(ev[k]))); });
+  return s;
+}
+function blocGroupe(g, evs, fait = true) {
+  const ev = evs && g[0].evenement_id ? evs[g[0].evenement_id] : null, ap = apres(ev);
+  const b = el("div", "groupe-actu"), tete = rangeeActu(g[0], g, ev);
+  if (ap) tete.querySelector(".milieu").append(ap);
+  b.append(tete);
+  if (g.length > 1) {
+    const plus = el("button", "plus", fait ? `+ ${g.length - 1} autre${g.length > 2 ? "s" : ""} article${g.length > 2 ? "s" : ""} sur le même fait ›` : `+ ${g.length - 1} article${g.length > 2 ? "s" : ""} similaire${g.length > 2 ? "s" : ""} ›`); plus.type = "button";
+    const reste = el("div", "reste cache"); reste.append(...g.slice(1).map((a) => rangeeActu(a, [a], ev)));
+    plus.onclick = () => { reste.classList.toggle("cache"); plus.textContent = reste.classList.contains("cache") ? plus.textContent.replace("‹", "›") : plus.textContent.replace("›", "‹"); };
+    b.append(plus, reste);
+  }
+  return b;
+}
+function rangeeActu(a, groupe = [a], ev = null) {
+  const r = el("div", `rangee actu ${a.vu ? "lu" : "nonlu"}`); r.dataset.cle = a.cle;
+  const point = el("button", "point-lu"); point.type = "button";
+  point.setAttribute("aria-label", a.vu ? "Marquer comme non lue" : "Marquer comme lue");
+  point.onclick = () => marquer(a.vu ? [a] : groupe, !a.vu);
+  const lien = el(a.lien ? "a" : "div", "lien-actu");
+  if (a.lien) { lien.href = a.lien; lien.target = "_blank"; lien.rel = "noopener"; }
+  lien.addEventListener("click", () => { if (!a.vu) marquer(groupe, true); });     // lire l'article = vue (tout le fait)
+  const f = a.fiche, [lib, cl] = impact(f, ev, Date.now() / 1000 - a.quand > 7 * 86400);
+  const m = el("span", "milieu");
+  m.append(el("span", "nom", a.titre_fr || a.titre), el("span", "sous", [a.niveau === "officielle" ? "Communiqué officiel" : null, f && f.concerne !== false ? f.libelle : null, a.source, heure(a.quand)].filter(Boolean).join(" · ")));
+  if (compte(f) && f.raison && a.methode === "claude") m.append(el("span", "sous", f.raison));
+  lien.append(m); r.append(point, lien, el("span", `badge ${cl}`, lib));
+  return r;
+}
+// Vue / non vue : affichée tout de suite, enregistrée ensuite (synchronisée entre appareils)
+async function marquer(actus, vu) {
+  const v = VALEUR, quand = vu ? Date.now() / 1000 : null;
+  for (const a of actus) {
+    a.vu = quand;
+    document.querySelectorAll(`.rangee.actu[data-cle="${a.cle}"]`).forEach((r) => {
+      r.classList.toggle("lu", vu); r.classList.toggle("nonlu", !vu);
+      r.querySelector(".point-lu").setAttribute("aria-label", vu ? "Marquer comme non lue" : "Marquer comme lue");
+    });
+  }
+  majNonLues(v);
+  try { await appel("reflexe-appli", { action: "lu", cles: actus.map((a) => a.cle), vu }); }
+  catch (x) { toast(x.message); }
+}
+function majNonLues(v) {
+  if (!v || !ETAT) return;
+  const r = CACHE_VALEUR.get(v.isin);
+  if (!r) return;
+  const semaine = Date.now() / 1000 - 7 * 86400, faits = new Map();              // un fait est « à lire » tant qu'aucun de ses articles n'a été vu
+  for (const a of r.actus) if (a.evenement_id && a.quand > semaine) faits.set(a.evenement_id, (faits.get(a.evenement_id) ?? true) && !a.vu);
+  ETAT.a_lire = { ...(ETAT.a_lire || {}), [v.isin]: [...faits.values()].filter(Boolean).length };
+  const b = $("tout-lu"); if (b) b.classList.toggle("cache", !r.actus.some((a) => !a.vu));
+  afficherChiffres();
+}
+const CACHE_VALEUR = new Map();
+let PRET_A = 0;
+const pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
+async function ouvrirValeur(v) {
+  // La feuille monte d'abord, à hauteur fixe ; la liste est posée une fois l'animation finie (aucune saccade),
+  // tout de suite depuis le cache si la valeur a déjà été ouverte.
+  const deja = ouverte();
+  ouvrir((c) => {
+    const x = v.var_jour ?? null, st = el("div", "sous-titre");
+    c.append(el("h3", "", v.nom));
+    if (v.prix) st.append(el("b", "", eur(v.prix, v.prix < 10 ? 3 : 2)), " ");
+    st.append(el("span", classe(x), x === null ? (v.prix ? "" : v.isin) : pc(x)));
+    GRAPHE = el("div"); GRAPHE.style.minHeight = "232px"; c.append(st, GRAPHE);
+    if (v.quantite) {
+      const val = v.quantite * (v.prix || 0), tot = (ETAT?.positions || []).reduce((s, p) => s + (p.quantite || 0) * (p.prix || 0), 0), gain = v.pru && v.prix ? (v.prix / v.pru - 1) * 100 : null;
+      const g = el("div", "tuiles"), tuile = (a, b, d, cl = "") => { const y = el("div"); y.append(el("span", "", a), el("b", cl, b), el("span", "", d)); g.append(y); };
+      tuile("Ma ligne", eur(val, 0), `${nombre(v.quantite, 2)} titre${v.quantite > 1 ? "s" : ""}`);
+      if (gain !== null) tuile("Depuis l'achat", `${signe(gain, 1)} %`, `${signe(val - v.quantite * v.pru)} €`, classe(gain));
+      if (tot) tuile("Poids", `${nombre((val / tot) * 100)} %`, "du total");
+      c.append(g);
+    }
+    RESUME = el("div", "resume"); RESUME.append(el("p", "", "Résumé en préparation…"));
+    ZONE = el("div"); ZONE.append(el("div", "vide", "Recherche des actus…")); c.append(RESUME, ZONE);
+  });
+  $("feuille").classList.add("haute");
+  VALEUR = v; ZONE.dataset.sig = ""; clearInterval(valeurT);
+  PRET_A = deja ? 0 : performance.now() + 360;              // fin de l'animation d'ouverture
+  if (CACHE_VALEUR.has(v.isin)) setTimeout(() => { if (VALEUR === v) rendreValeur(v, CACHE_VALEUR.get(v.isin)); }, Math.max(0, PRET_A - performance.now()));
+  chargerGraphe(v);
+  await chargerValeur();
+  valeurT = setInterval(() => { if (!VALEUR) return clearInterval(valeurT); if (!document.hidden) chargerValeur(); }, 20000);
+}
+// Courbe du cours, avec les faits repérés posés dessus
+const GRAPHES = new Map(), PERIODES = { "1J": "aujourd'hui", "1M": "sur 1 mois", "3M": "sur 3 mois", "1A": "sur 1 an" };
+let PERIODE = null;
+async function chargerGraphe(v) {
+  PERIODE = null;
+  const poser = (g) => { const reste = PRET_A - performance.now(); setTimeout(() => { if (VALEUR === v) dessinerGraphe(v, g); }, Math.max(0, reste)); };
+  if (GRAPHES.has(v.isin)) poser(GRAPHES.get(v.isin));
+  try { const g = await appel("reflexe-appli", { action: "graphique", isin: v.isin }); GRAPHES.set(v.isin, g); poser(g); }
+  catch { if (VALEUR === v && !GRAPHES.has(v.isin)) { GRAPHE.style.minHeight = ""; GRAPHE.replaceChildren(); } }
+}
+function dessinerGraphe(v, g) {
+  const jourMinutes = g.minutes.length ? new Date(g.minutes[g.minutes.length - 1][0] * 1000).toLocaleDateString("fr-CA") : null, seance = ETAT?.seance?.jour;
+  const jours = [...g.jours]; if (seance && v.prix && jours.length && jours[jours.length - 1][0] < seance) jours.push([seance, v.prix]);
+  const dispo = [...(g.minutes.length >= 5 && jourMinutes === seance ? ["1J"] : []), ...(jours.length > 5 ? ["1M"] : []), ...(jours.length > 23 ? ["3M"] : []), ...(jours.length > 66 ? ["1A"] : [])];
+  if (!dispo.length) { GRAPHE.style.minHeight = ""; return GRAPHE.replaceChildren(); }
+  if (!dispo.includes(PERIODE)) PERIODE = dispo[0];
+  const prix = (x) => eur(x, x < 10 ? 3 : 2), hm = (ts) => new Date(ts * 1000).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  let pts, etiq, base;
+  if (PERIODE === "1J") { pts = g.minutes; etiq = (i) => hm(pts[i][0]); base = g.veille ?? pts[0][1]; }
+  else { pts = jours.slice(-({ "1M": 22, "3M": 63, "1A": 253 }[PERIODE])); etiq = (i) => jourCourt(pts[i][0], PERIODE === "1A"); base = pts[0][1]; }
+  const y = pts.map((p) => p[1]), der = y.length - 1, perf = (i) => (y[i] / base - 1) * 100;
+  // Valeur cotée depuis moins longtemps que la période : la vraie date de départ
+  const duree = PERIODE === "1J" || pts.length >= 0.95 * { "1M": 22, "3M": 63, "1A": 253 }[PERIODE] ? PERIODES[PERIODE] : `depuis le ${jourCourt(pts[0][0], pts[0][0].slice(0, 4) !== pts[der][0].slice(0, 4))}`;
+  // Un point par jour et par sens : le fait le plus grave
+  const faits = new Map();
+  for (const f of g.faits) {
+    let i;
+    if (PERIODE === "1J") { if (f.ts < pts[0][0] || f.ts > pts[der][0] + 900) continue; i = pts.findIndex((p) => p[0] >= f.ts); if (i < 0) i = der; }
+    else { const d = new Date(f.ts * 1000).toLocaleDateString("fr-CA"); if (d < pts[0][0]) continue; i = pts.findIndex((p) => p[0] >= d); if (i < 0) i = der; }
+    if (!faits.has(i) || faits.get(i).gravite < f.gravite) faits.set(i, { i, sens: f.sens, texte: f.libelle, gravite: f.gravite });
+  }
+  const p = el("div", "periodes");
+  p.append(...dispo.map((k) => { const b = el("button", "", k); b.type = "button"; b.setAttribute("aria-pressed", k === PERIODE); b.onclick = () => { PERIODE = k; dessinerGraphe(v, g); }; return b; }));
+  GRAPHE.replaceChildren(courbe({ series: [{ valeurs: y, couleur: perf(der) >= 0 ? COULEUR.vert : COULEUR.rouge }], repere: PERIODE === "1J" ? base : null, faits: [...faits.values()], nom: `Cours de ${v.nom} ${duree}`,
+    lire: (i) => [el("b", "", prix(y[i])), ` ${signe(perf(i), 1)} % · ${etiq(i)}`], repos: `${signe(perf(der), 1)} % ${duree}${faits.size ? ` · ${pluriel(faits.size, "fait repéré", "faits repérés")}` : ""}`, bords: [etiq(0), etiq(der)] }), p);
+}
+async function chargerValeur() {
+  const v = VALEUR; if (!v) return;
+  let r;
+  try { r = await appel("reflexe-appli", { action: "valeur", isin: v.isin }); }
+  catch (x) { if (VALEUR === v && !CACHE_VALEUR.has(v.isin)) ZONE.replaceChildren(el("div", "vide", x.message)); return; }
+  CACHE_VALEUR.set(v.isin, r);
+  if (r.resume) afficherResume(v, r.resume);
+  demanderResume(v);
+  const reste = PRET_A - performance.now();
+  if (reste > 0) await pause(reste);
+  if (VALEUR === v) requestAnimationFrame(() => { if (VALEUR === v) rendreValeur(v, r); });
+}
+// Phrase de résumé en tête de la fiche : celle en cache tout de suite, puis la version à jour
+function afficherResume(v, x) {
+  if (VALEUR !== v || !RESUME || !x || !x.texte) return;
+  const web = String(x.methode || "").startsWith("explication"), k = web ? CERTITUDE[x.details?.certitude] || "Explication" : "En bref";
+  const p = el("p", "", x.texte), s = el("small", "", `${k} · ${x.methode === "simple" ? "automatique" : "Claude"} · ${heure(x.cree)}`);
+  RESUME.replaceChildren(...(web && x.var != null ? [el("small", "", `Pourquoi ${signe(x.var, 1)} %`)] : []), p, s);
+  for (const src of (x.sources || []).slice(0, 3)) {
+    const a = el("a", "plus", `${src.titre} ›`); a.href = src.url; a.target = "_blank"; a.rel = "noopener"; a.style.padding = "6px 0 0";
+    RESUME.append(a);
+  }
+}
+let resumeEnCours = false;
+async function demanderResume(v) {
+  if (resumeEnCours) return;
+  resumeEnCours = true;
+  try { afficherResume(v, await appel("reflexe-appli", { action: "resume", isin: v.isin })); }
+  catch { if (VALEUR === v && RESUME && RESUME.textContent.startsWith("Résumé en préparation")) RESUME.replaceChildren(el("p", "", "Résumé indisponible pour l'instant.")); }
+  finally { resumeEnCours = false; }
+}
+/** Ce que valent les signaux, mesuré sur le passé. */
+function valeurSignaux(P) {
+  const d = el("details", "calmes"), t = el("div", "echelle"), rang = (nom, x) => { const r = el("div", "rangee"), m = el("span", "milieu"); m.append(el("span", "nom", nom)); r.append(m, el("b", "", `${x} %`)); t.append(r); };
+  rang("Un jour sans actu", P.ordinaire); rang("Un fait cité par un seul média", P.jour[0]); rang("Un fait moyen", P.jour[1]); rang("Un fait fort", P.jour[2]);
+  d.append(el("summary", "", "Que valent ces signaux ?"), el("p", "texte", `Part des cas où la valeur a fait un gros mouvement le jour même, au moins une fois et demie son mouvement habituel. Mesuré sur ${nombre(P.faits)} faits et ${P.societes} sociétés, sur treize mois :`), t,
+    el("p", "texte", "« Moyen » : repris par deux médias, ou des résultats, des prévisions, un essai manqué, une augmentation de capital, le départ du patron. « Fort » : un de ces derniers, repris par trois médias. Les faits forts sont rares, leur chiffre peut encore bouger."),
+    el("p", "texte", `Le lendemain, il n'en reste presque rien : ${P.lendemain[1]} % après un fait moyen.`),
+    el("p", "texte", `Une flèche n'apparaît que pour les contrats, les sanctions et les mauvais résultats : le cours a suivi ${P.fleche} fois sur 100. Pour tout le reste, c'est une fois sur deux : ↕ veut dire que le cours peut partir dans les deux sens.`));
+  return d;
+}
+function rendreValeur(v, r) {
+  // Rien n'est redessiné si les actus n'ont pas changé : la liste ne saute pas pendant la lecture
+  const sig = r.actus.map((a) => `${a.cle}${a.titre_fr || ""}${a.fiche ? a.fiche.gravite : ""}${a.evenement_id || ""}${a.vu ? "v" : ""}`).join("|") + `|${r.flux?.dernier_ok}|${JSON.stringify(r.evenements || {})}`;
+  if (ZONE.dataset.sig === sig) return;
+  ZONE.dataset.sig = sig;
+  const fl = r.flux || {};
+  const etat = !fl.flux ? "Sources en préparation (prochain passage)" : fl.dernier_ok ? `Sources lues à ${heure(fl.dernier_ok)}` : "Première lecture des sources en cours";
+  const fortes = r.actus.filter((a) => compte(a.fiche) && r.maintenant - a.quand < 7 * 86400);
+  const P = r.reperes, evt = (g) => r.evenements?.[g[0].evenement_id], niv = (g) => evt(g)?.niveau ?? 1, act = (g) => evt(g)?.actuel ?? niv(g), groupes = grouper(fortes, true).sort((a, b) => act(b) - act(a) || b[0].quand - a[0].quand);
+  // Un article qui cite le nom mais parle d'autre chose n'encombre plus la liste : il est rangé à la fin
+  const autres = r.actus.filter((a) => !fortes.includes(a)), hors = autres.filter((a) => a.fiche?.concerne === false), siennes = autres.filter((a) => !hors.includes(a));
+  const avant = groupes.filter(act), passes = groupes.filter((g) => niv(g) && !act(g)), seuls = groupes.filter((g) => !niv(g));
+  const frag = document.createDocumentFragment();
+  frag.append(
+    el("div", "statut", `${r.actus.length} actu${r.actus.length > 1 ? "s" : ""} · analyse ${r.ia ? "Claude" : "lexicale"} · ${etat}`),
+    (() => {
+      const b = el("button", `tout-lu${r.actus.some((a) => !a.vu) ? "" : " cache"}`, "Tout marquer comme lu"); b.type = "button"; b.id = "tout-lu";
+      b.onclick = () => marquer(r.actus.filter((a) => !a.vu), true);
+      return b;
+    })(),
+    el("h4", "", `Peuvent faire bouger le cours${avant.length ? ` · ${pluriel(avant.length, "fait")}` : ""}`),
+    ...(avant.length ? [...(P ? [el("p", "chapeau", `Un gros mouvement a suivi ${avant.some((g) => niv(g) === 2) ? `${P.jour[2]} % des faits forts, ${P.jour[1]} % des moyens` : `${P.jour[1]} % des faits de ce genre`}, contre ${P.ordinaire} % un jour sans actu.`)] : []), ...avant.map((g) => blocGroupe(g, r.evenements))]
+      : [el("div", "vide", groupes.length ? "Rien de neuf capable de faire bouger le cours." : "Rien de marquant ces 7 derniers jours.")]),
+    ...(passes.length ? [el("h4", "", "Déjà passés dans le cours"), el("p", "chapeau", "La séance qui a suivi ces faits est finie : il n'en reste presque rien."), ...passes.map((g) => blocGroupe(g, r.evenements))] : []),
+    ...(seuls.length ? [el("h4", "", "Cités par un seul média"), el("p", "chapeau", "À connaître. Dans le passé, pas plus de mouvement qu'un jour sans actu."), ...seuls.map((g) => blocGroupe(g, r.evenements))] : []),
+    el("h4", "", fortes.length ? "Autres actus" : "Toutes les actus"),
+    ...(r.actus.length ? grouper(siennes, false).map((g) => blocGroupe(g, r.evenements, false))
+      : [el("div", "vide", "Aucune actu trouvée pour l'instant. La liste se remplit à chaque lecture des sources (toutes les 5 minutes).")]),
+    ...(hors.length ? [(() => { const d = el("details", "calmes"); d.append(el("summary", "", `Citent son nom, parlent d'autre chose (${hors.length})`), ...grouper(hors, false).map((g) => blocGroupe(g, r.evenements, false))); return d; })()] : []),
+    ...(P ? [valeurSignaux(P)] : []),
+  );
+  ZONE.replaceChildren(frag);
+}
+
+// ── messages ──
+function texteBrut(h) { return new DOMParser().parseFromString(`<div>${h}</div>`, "text/html").body.textContent || ""; }
+function rendre(html) {
+  const d = new DOMParser().parseFromString(`<div>${html}</div>`, "text/html").body.firstChild, out = document.createDocumentFragment();
+  const copie = (n, cible) => n.childNodes.forEach((c) => {
+    if (c.nodeType === 3) cible.append(c.textContent);
+    else if (c.nodeType === 1 && ["B", "I"].includes(c.tagName)) { const x = document.createElement(c.tagName.toLowerCase()); copie(c, x); cible.append(x); }
+    else if (c.nodeType === 1) copie(c, cible);
+  });
+  copie(d, out); return out;
+}
+function ouvrirMessage(id) {
+  const m = MSG.find((x) => x.id === id);
+  if (!m) return;
+  ouvrir((c) => {
+    const lignes = m.texte.split("\n");
+    const titre = el("h3"); titre.append(rendre(lignes[0].replace(/^[^\p{L}<]+/u, "")));
+    c.append(titre, el("div", "sous-titre", heure(m.cree)));
+    const t = el("div", "texte"); t.append(rendre(lignes.slice(1).join("\n").trim())); c.append(t);
+    const bs = (m.boutons || []).flat();
+    const actions = el("div", "actions");
+    let lien = null;
+    for (const [texte, v] of bs) {
+      if (v && typeof v === "object" && v.piste) { const b = el("button", "pilule", texte); b.type = "button"; b.onclick = () => (v.piste === "plan" ? (fermer(), onglet("plan")) : v.piste.startsWith("i:") ? ouvrirInnovation(v.piste.slice(2), null) : ouvrirPiste(v.piste, null)); actions.append(b); continue; }
+      if (v && typeof v === "object" && v.url) { lien = el("a", "lien", "Lire la source ›"); lien.href = v.url; lien.target = "_blank"; lien.rel = "noopener"; continue; }
+      const negatif = /Refuser|Annuler|Ignorer/.test(texte);
+      const b = el("button", `pilule${negatif ? " noire" : ""}`, texte.replace(/^[^\p{L}]+/u, "")); b.type = "button";
+      b.onclick = async () => {
+        actions.querySelectorAll("button").forEach((x) => (x.disabled = true));
+        try { const r = await appel("reflexe-appli", { action: "bouton", data: v }); toast((r.reponses || []).map((x) => x.texte).join(" ") || "Fait."); }
+        catch (x) { toast(x.message); }
+        await charger(); ouvrirMessage(id);
+      };
+      actions.append(b);
+    }
+    if (actions.childNodes.length) c.append(actions);
+    if (lien) c.append(lien);
+  });
+}
+function viser() {
+  const m = /^#m(\d+)$/.exec(location.hash);
+  if (m && ETAT) ouvrirMessage(Number(m[1]));
+}
+window.addEventListener("hashchange", viser);
+navigator.serviceWorker?.addEventListener("message", (e) => { if (e.data?.type === "reflexe-ouvrir") { location.hash = new URL(e.data.url).hash; charger(); } });
+
+// ── notifications ──
+const b64 = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(s.length / 4) * 4, "=")), (c) => c.charCodeAt(0));
+async function etatNotif() {
+  const possible = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  let actif = false;
+  if (possible) { try { const reg = await navigator.serviceWorker.getRegistration("./"); actif = !!(reg && await reg.pushManager.getSubscription()) && Notification.permission === "granted"; } catch { /* */ } }
+  $("notif-etat").textContent = actif ? "Activées sur cet iPhone" : possible ? "Désactivées" : "Partager › Sur l'écran d'accueil, puis ouvre Réflexe depuis son icône";
+  $("b-notif").classList.toggle("cache", actif || !possible);
+  $("annonce").classList.toggle("cache", actif || !possible || memoire.lire("reflexe_annonce") === "non");
+}
+async function activerNotif() {
+  try {
+    if (await Notification.requestPermission() !== "granted") return toast("Notifications refusées : Réglages iPhone › Notifications › Réflexe.");
+    const reg = await navigator.serviceWorker.register("../sw-reflexe.js", { scope: "./" });
+    await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(ETAT.vapid) });
+    await appel("reflexe-appli", { action: "push", abonnement: sub.toJSON() });
+    toast("Notifications activées."); etatNotif();
+  } catch (x) { toast(`Notifications : ${x.message}`); }
+}
+$("b-notif").onclick = activerNotif;
+$("annonce").onclick = (e) => { if (e.target.id !== "annonce-x") activerNotif(); };
+$("annonce-x").onclick = () => { memoire.ecrire("reflexe_annonce", "non"); $("annonce").classList.add("cache"); };
+
+// ── réglages (enregistrés à chaque changement) ──
+const AVANCES = [
+  ["sorties.gravite_min", "Ventes : gravité minimale (0-100)", 0, 100, 1], ["sorties.confiance_min", "Ventes : confiance minimale (0-1)", 0, 1, 0.05],
+  ["sorties.suiveur_pct", "Stop suiveur sous le plus haut (%)", 1, 99, 1, true], ["entrees.gravite_min", "Achats : gravité minimale (0-100)", 0, 100, 1],
+  ["entrees.confiance_min", "Achats : confiance minimale (0-1)", 0, 1, 0.05], ["entrees.ligne_max_eur", "Ligne au plus (€)", 1, 1e7, 50],
+  ["entrees.achats_max_jour", "Achats par jour au plus", 0, 1000, 1], ["entrees.hausse_deja_faite_max_pct", "Pas d'achat après une hausse de (%)", 0, 1000, 0.5],
+  ["limites.expiration_min", "Une proposition expire après (min)", 1, 1440, 1], ["limites.glissement_max_pct", "Reconfirmer si le cours bouge de (%)", 0, 100, 0.5],
+  ["limites.pause_h", "Délai entre deux propositions sur une valeur (h)", 0, 720, 1], ["limites.ventes_max_jour", "Ventes proposées par jour au plus", 0, 1000, 1],
+];
+const lire = (o, ch) => ch.split(".").reduce((x, k) => x?.[k], o);
+function poser(o, ch, v) { const k = ch.split("."); let x = o; for (const p of k.slice(0, -1)) x = x[p] ??= {}; x[k[k.length - 1]] = v; }
+let avancesFaits = false;
+function reglages() {
+  const c = ETAT.reglages;
+  if (!avancesFaits) {
+    for (const [ch, lib, a, b, pas, vide] of AVANCES) {
+      const r = el("label", "rangee"); const m = el("span", "milieu"); m.append(el("span", "nom", lib));
+      const i = el("input"); i.type = "number"; i.min = a; i.max = b; i.step = pas; i.dataset.chemin = ch; if (vide) i.dataset.vide = "1";
+      r.append(m, i); $("avances").append(r);
+    }
+    avancesFaits = true;
+    document.querySelectorAll("#p-reglages [data-chemin]").forEach((i) => i.addEventListener("change", enregistrer));
+  }
+  document.querySelectorAll("#p-reglages [data-chemin]").forEach((i) => {
+    const v = lire(c, i.dataset.chemin);
+    if (i.type === "checkbox") i.checked = !!v; else i.value = v == null ? "" : v;
+  });
+  $("r-actif").checked = !ETAT.pause;
+  const t212 = c.courtier === "trading212";
+  $("r-env").classList.toggle("cache", !t212);
+  $("r-reel").classList.toggle("cache", !(t212 && c.trading212.environnement === "live"));
+  $("r-reel-ok").checked = !!ETAT.courtier.reel_ok;
+  $("reel-etat").textContent = ETAT.courtier.reel_ok ? "Valider passe un vrai ordre" : "Coupé : aucun ordre réel ne part";
+  if (t212 && !ETAT.courtier.cle_t212) $("reel-etat").textContent = "Clé Trading 212 absente (secrets Supabase)";
+  $("version").textContent = `Réflexe ${ETAT.version} · analyse ${ETAT.ia ? "par Claude" : "lexicale"}`;
+  // liste de suivi
+  $("liste").replaceChildren(...(ETAT.liste.length ? [el("div", "titre-groupe", "Ma liste de suivi"), (() => {
+    const g = el("div", "groupe");
+    for (const v of ETAT.liste) {
+      const r = el("div", "rangee"); const m = el("button", "milieu"); m.type = "button"; m.style.textAlign = "left"; m.onclick = () => ouvrirValeur(v);
+      m.append(el("span", "nom", v.nom), el("span", "sous", `${v.isin} · ses actus ›`));
+      const b = el("button", "a-valider", "Retirer"); b.type = "button";
+      b.onclick = async () => { b.disabled = true; try { await appel("reflexe-appli", { action: "retirer", isin: v.isin }); await charger(); } catch (x) { toast(x.message); } };
+      r.append(m, b); g.append(r);
+    }
+    return g;
+  })()] : []));
+}
+async function enregistrer() {
+  const nv = {};
+  for (const i of document.querySelectorAll("#p-reglages [data-chemin]")) {
+    let v = i.type === "checkbox" ? i.checked : i.value;
+    if (i.type === "number") v = i.value === "" ? (i.dataset.vide ? null : NaN) : Number(String(i.value).replace(",", "."));
+    poser(nv, i.dataset.chemin, v);
+  }
+  if (nv.courtier === "trading212" && nv.trading212?.environnement === "live") nv.reel_autorise = true;
+  try { await appel("reflexe-appli", { action: "reglages", reglages: nv }); toast("Enregistré"); await charger(); } catch (x) { toast(x.message); await charger(); }
+}
+$("r-actif").onchange = async (e) => { try { await appel("reflexe-appli", { action: "pause", pause: !e.target.checked }); await charger(); } catch (x) { toast(x.message); } };
+$("r-reel-ok").onchange = async (e) => {
+  if (e.target.checked && !confirm("Activer l'argent réel ? Un appui sur Valider passera alors un vrai ordre chez Trading 212.")) { e.target.checked = false; return; }
+  try { await appel("reflexe-appli", { action: "reel", confirmer: e.target.checked }); await charger(); } catch (x) { toast(x.message); await charger(); }
+};
+$("b-essai").onclick = async () => { try { await appel("reflexe-appli", { action: "essai" }); await charger(); onglet("accueil"); const p = ETAT.propositions[0]; if (p?.message_id) ouvrirMessage(p.message_id); } catch (x) { toast(x.message); } };
+$("b-code").onclick = async () => {
+  try { const r = await appel("reflexe-appli", { action: "nouveau_code" }); const ref = new URL(memoire.lire("reflexe_api")).hostname.split(".")[0];
+    ouvrir((c) => { c.append(el("h3", "", "Autre appareil"), el("div", "sous-titre", "Clé valable une heure, une seule fois :")); const t = el("div", "champ"); t.append(el("input")); t.firstChild.value = `${ref}.${r.code}`; t.firstChild.readOnly = true; c.append(t); });
+  } catch (x) { toast(x.message); }
+};
+
+// ── suivre une valeur ──
+function feuilleSuivre() {
+  ouvrir((c) => {
+    c.append(el("h3", "", "Suivre une valeur"), el("div", "sous-titre", "Son cours et ses actus arrivent sur l'accueil."));
+    const ch = el("div", "champ"), i = el("input"), zone = el("div"); let attente = null, tour = 0;
+    i.placeholder = "Rocket Lab"; i.autocomplete = "off"; i.autocapitalize = "words"; i.spellcheck = false; i.enterKeyHint = "search"; i.setAttribute("aria-label", "Nom ou ISIN");
+    ch.append(el("label", "", "Nom ou ISIN"), i); zone.style.minHeight = "40vh"; c.append(ch, zone);
+    const chercher = async () => {
+      const q = i.value.trim(), t = ++tour;
+      if (q.length < 2) return zone.replaceChildren();
+      try {
+        const { resultats } = await appel("reflexe-appli", { action: "chercher", q });
+        if (t !== tour) return;
+        zone.replaceChildren(...(resultats.length ? resultats.map((x) => rangeeSociete(x, `${x.fonds ? "Fonds" : "Action"} · ${x.isin}`, null, x)) : [el("div", "vide", "Rien trouvé sous ce nom. Essaie un seul mot, ou l'ISIN affiché dans Trade Republic.")]));
+      } catch (x) { if (t === tour) zone.replaceChildren(el("div", "vide", x.message)); }
+    };
+    i.oninput = () => { clearTimeout(attente); attente = setTimeout(chercher, 350); };
+    i.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); clearTimeout(attente); chercher(); i.blur(); } };
+    setTimeout(() => i.focus(), 300);
+  });
+}
+$("b-ajouter").onclick = feuilleSuivre;
+$("b-suivre").onclick = feuilleSuivre;
+
+// ── synchro Trade Republic ──
+function feuilleSync() {
+  ouvrir((c) => {
+    c.append(el("h3", "", "Synchroniser"), el("div", "sous-titre", "Seulement après un achat ou une vente : les cours se mettent à jour tout seuls. Le PIN n'est jamais enregistré."));
+    const f = el("form"); f.autocomplete = "off"; f.id = "tr-form";
+    const t = el("div", "champ"); t.append(el("label", "", "Téléphone"), el("input")); const tel = t.lastChild; tel.type = "tel"; tel.inputMode = "tel"; tel.placeholder = "+33 6 …"; tel.value = memoire.lire("tr_tel");
+    const p = el("div", "champ"); p.append(el("label", "", "PIN"), el("input")); const pin = p.lastChild; pin.type = "password"; pin.inputMode = "numeric"; pin.maxLength = 4; pin.className = "pin";
+    const b = el("button", "pilule", "Se connecter"); b.type = "submit"; b.style.width = "100%"; b.style.justifyContent = "center";
+    f.append(t, p, b);
+    const zone = el("div"); zone.id = "tr-zone";
+    f.onsubmit = async (ev) => {
+      ev.preventDefault();
+      const n = tel.value.replace(/[\s.-]/g, "").replace(/^0(\d{9})$/, "+33$1"), code = pin.value; pin.value = "";
+      if (!/^\+\d{8,15}$/.test(n)) return toast("Numéro au format +33 6 …");
+      if (!/^\d{4}$/.test(code)) return toast("Le PIN fait 4 chiffres");
+      memoire.ecrire("tr_tel", n); b.disabled = true;
+      try { const r = await appel("reflexe-tr", { telephone: n, pin: code }); f.classList.add("cache"); suivreSync(r.id); }
+      catch (x) { toast(x.message); b.disabled = false; }
+    };
+    c.append(f, zone);
+    if (SYNC && minuterie) { f.classList.add("cache"); suivreSync(SYNC); } else setTimeout(() => (tel.value ? pin : tel).focus(), 300);
+  });
+}
+$("b-sync").onclick = feuilleSync;
+function etape(titre, aide, genre = "") {
+  const z = $("tr-zone"); if (!z) return;
+  z.replaceChildren(el("div", `etape ${genre}`, titre), el("div", "etape-aide", aide || ""));
+}
+function suivreSync(id) {
+  SYNC = id; clearInterval(minuterie);
+  const tour = async () => {
+    let s; try { s = await appel("reflexe-appli", { action: "tr_statut", id }); } catch { return; }
+    const z = $("tr-zone");
+    if (s.statut === "code" && z && !z.querySelector("form")) {
+      const f = el("form"); const ch = el("div", "champ"); ch.append(el("label", "", "Code de ton application d'authentification"), el("input"));
+      const i = ch.lastChild; i.inputMode = "numeric"; i.autocomplete = "one-time-code"; i.maxLength = 8;
+      const b = el("button", "pilule", "Envoyer"); b.type = "submit"; b.style.width = "100%"; b.style.justifyContent = "center";
+      f.append(el("div", "etape", "Code à 6 chiffres"), el("div", "etape-aide", s.message || ""), ch, b);
+      f.onsubmit = async (ev) => { ev.preventDefault(); try { await appel("reflexe-appli", { action: "tr_code", id, code: i.value }); i.value = ""; } catch (x) { toast(x.message); } };
+      z.replaceChildren(f); return;
+    }
+    if (s.statut === "code") { const a = z?.querySelector(".etape-aide"); if (a) a.textContent = s.message || ""; return; }
+    if (s.statut === "confirmation") etape("Confirme dans l'appli Trade Republic", "Ouvre Trade Republic, accepte la connexion, puis reviens ici.");
+    else if (s.statut === "connexion") etape("Connexion…", "");
+    else if (s.statut === "lecture") etape("Lecture de tes lignes…", s.message || "");
+    else if (s.statut === "terminee") { clearInterval(minuterie); minuterie = null; etape("C'est à jour", `${s.bilan?.lignes ?? "?"} lignes · ${eur(s.bilan?.valeur_eur, 0)}`, "ok"); charger(); setTimeout(fermer, 1800); }
+    else if (s.statut === "echec") { clearInterval(minuterie); minuterie = null; etape("Synchro interrompue", s.message || "", "erreur"); $("tr-form")?.classList.remove("cache"); const bb = $("tr-form")?.querySelector("button"); if (bb) bb.disabled = false; }
+  };
+  tour(); minuterie = setInterval(tour, 2000);
+}
+
+// ── mise à jour de la page ──
+// La base garde la dernière version de cette page : l'appli la prend dès qu'elle est là, sans attendre GitHub.
+const VERSION_PAGE = Number(document.querySelector('meta[name="reflexe-version"]').content) || 0;
+let touchee = false, pageLue = 0;
+for (const x of ["pointerdown", "keydown"]) addEventListener(x, () => { touchee = true; }, { passive: true });
+async function verifierPage() {
+  if (Date.now() - pageLue < 300000 || !("DecompressionStream" in window)) return;
+  pageLue = Date.now();
+  try {
+    const r = await appel("reflexe-appli", { action: "page", version: VERSION_PAGE });
+    if (!r.gz || !(r.version > VERSION_PAGE) || memoire.lire("reflexe_page_ratee") === String(r.version)) return;
+    const flux = new Blob([Uint8Array.from(atob(r.gz), (c) => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream("gzip"));
+    memoire.ecrire("reflexe_page", await new Response(flux).text());
+    if (!touchee && !ouverte()) location.reload();                                         // rien de touché depuis l'ouverture ; sinon, à la prochaine
+  } catch { /* prochaine ouverture */ }
+}
+
+function demarrer() {
+  const pret = !!(memoire.lire("reflexe_api") && memoire.lire("reflexe_jeton"));
+  $("v-appairage").classList.toggle("cache", pret);
+  $("v-appli").classList.toggle("cache", !pret);
+  if (pret) charger().then(rafraichir).then(verifierPage);
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) { touchee = false; return; } if (memoire.lire("reflexe_jeton")) charger().then(rafraichir).then(verifierPage); });
+// Appli ouverte : cours relus chaque minute en séance, le reste toutes les deux minutes
+let battement = 0;
+setInterval(() => {
+  if (document.hidden || !memoire.lire("reflexe_jeton") || ouverte()) return;
+  battement++;
+  if (battement % 4 === 0) charger(); else if (battement % 2 === 0 && ETAT?.seance?.ouverte) rafraichir();
+}, 30000);
+demarrer();
+setTimeout(() => memoire.ecrire("reflexe_page_essai", ""), 2500);                          // cette version démarre : elle est gardée
+</script>
+<script>
+// Démarrage : la version reçue de la base si elle est plus récente que celle-ci. Si elle ne démarre pas, retour à celle-ci.
+(() => {
+  const mem = (k, v) => { try { return v === undefined ? localStorage.getItem(k) || "" : v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch { return ""; } };
+  const version = (d) => Number(d.querySelector('meta[name="reflexe-version"]')?.content) || 0;
+  const lancer = (d) => { const s = document.createElement("script"); s.textContent = d.getElementById("code").textContent; document.body.append(s); };
+  let recue = null;
+  try {
+    const html = mem("reflexe_page"), d = html ? new DOMParser().parseFromString(html, "text/html") : null;
+    if (d?.getElementById("code") && version(d) > version(document)) recue = d; else if (html) mem("reflexe_page", "");
+  } catch { recue = null; }
+  // Essais de cette version restés sans confirmation : au troisième, elle est abandonnée (une ouverture très courte peut en manquer un)
+  const v = recue ? String(version(recue)) : "", [vu, n] = mem("reflexe_page_essai").split(":"), essais = vu === v ? Number(n) || 0 : 0, abandon = () => { mem("reflexe_page_ratee", v); mem("reflexe_page", ""); mem("reflexe_page_essai", ""); };
+  if (recue && essais >= 3) { abandon(); recue = null; }
+  if (!recue) return lancer(document);
+  const rate = () => { abandon(); location.reload(); };
+  mem("reflexe_page_essai", `${v}:${essais + 1}`);                                         // effacé par la page une fois démarrée
+  const garde = (e) => { if (e.error) rate(); };
+  addEventListener("error", garde); setTimeout(() => removeEventListener("error", garde), 2000);
+  try {
+    const code = recue.getElementById("code").textContent;
+    document.querySelector('meta[name="reflexe-version"]').content = v;
+    document.querySelector("style").textContent = recue.querySelector("style").textContent;
+    document.body.replaceChildren(...recue.body.childNodes);
+    const s = document.createElement("script"); s.textContent = code; document.body.append(s);
+  } catch { rate(); }
+})();
+</script>
+</body>
+</html>
